@@ -53,7 +53,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "ota": "eas update --channel production --environment production"
+    "ota": "eas update --channel production --environment production",
+    "deploy:media": "npx wrangler pages deploy server/public --project-name bhakti-media --branch main --commit-dirty=true"
   },
   "expo": {
     "autolinking": {

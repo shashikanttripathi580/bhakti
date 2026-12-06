@@ -1,7 +1,8 @@
 /**
- * Remote catalog JSON URL (e.g. hosted on Cloudflare R2 with a custom domain).
- * Leave empty to use the built-in local tracks/lyrics, or set
- * EXPO_PUBLIC_CATALOG_URL in your environment / paste your URL below.
+ * Remote catalog JSON URL hosted on Cloudflare Pages CDN.
+ * Updating catalog.json on Cloudflare Pages updates songs, images, and lyrics
+ * in the app automatically without requiring an APK rebuild or OTA publish.
  */
 export const CATALOG_URL: string =
-  process.env.EXPO_PUBLIC_CATALOG_URL?.trim() || '';
+  process.env.EXPO_PUBLIC_CATALOG_URL?.trim() ||
+  'https://bhakti-media-ekq.pages.dev/catalog.json';
