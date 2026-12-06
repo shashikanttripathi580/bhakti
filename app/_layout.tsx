@@ -1,0 +1,56 @@
+import '../global.css';
+import React from 'react';
+import { LogBox } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { useAudioController } from '@/hooks/useAudioController';
+import { useOtaUpdates } from '@/hooks/useOtaUpdates';
+
+// Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
+LogBox.ignoreLogs([
+  'ExponentAV',
+  'Cannot find native module',
+  'expo-av',
+]);
+
+export default function RootLayout() {
+  // Global audio engine controller for background audio and store sync
+  useAudioController();
+  // Check and apply Expo OTA updates automatically in release builds
+  useOtaUpdates();
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#121212' }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: '#121212' },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="player"
+            options={{
+              presentation: 'modal',
+              headerShown: false,
+              animation: 'slide_from_bottom',
+            }}
+          />
+          <Stack.Screen
+            name="aarti-reader"
+            options={{
+              presentation: 'card',
+              headerShown: false,
+              animation: 'slide_from_right',
+            }}
+          />
+        </Stack>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
