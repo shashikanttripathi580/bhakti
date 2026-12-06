@@ -1,0 +1,13 @@
+# Ignore non-build directories when uploading to EAS Build
+.git/
+node_modules/
+.expo/
+dist/
+dist-test/
+dist-verify/
+web-build/
+android/
+ios/
+scripts/*.py
+workflows/
+*.log
