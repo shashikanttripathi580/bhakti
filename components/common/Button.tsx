@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, GestureResponderEvent, View } from 'react-native';
+import { TouchableOpacity, Text, GestureResponderEvent, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { OmSpinner } from '@/components/common/OmLoader';
 
 export interface ButtonProps {
   title: string;
@@ -94,11 +95,9 @@ export const Button: React.FC<ButtonProps> = ({
       className={`flex-row items-center justify-center ${sizeConfig.container} ${getVariantContainerClass()} ${className}`}
     >
       {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variant === 'gold' ? '#121212' : '#FFFFFF'}
-          className="mr-2"
-        />
+        <View className="mr-2">
+          <OmSpinner size={18} />
+        </View>
       ) : icon ? (
         <View className="mr-2">{icon}</View>
       ) : null}

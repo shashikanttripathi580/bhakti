@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAudioController } from '@/hooks/useAudioController';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
+import { OmLaunchLoader } from '@/components/common/OmLoader';
 
 // Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
 LogBox.ignoreLogs([
@@ -50,6 +51,7 @@ export default function RootLayout() {
             }}
           />
         </Stack>
+        <OmLaunchLoader />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

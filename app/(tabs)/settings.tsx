@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Switch, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Switch, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '@/components/common/Header';
+import { OmSpinner } from '@/components/common/OmLoader';
 import { useAudioStore } from '@/store/useAudioStore';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import * as Haptics from 'expo-haptics';
@@ -285,7 +286,7 @@ export default function SettingsScreen() {
               className="bg-[#FF7F50] py-2.5 px-4 rounded-lg items-center flex-row justify-center"
             >
               {checkingUpdate ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <OmSpinner size={22} />
               ) : (
                 <Text className="text-white font-semibold text-xs">Check for OTA Updates</Text>
               )}
