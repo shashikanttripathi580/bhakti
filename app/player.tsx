@@ -3,11 +3,11 @@ import { View, Text, TouchableOpacity, Image, Dimensions, ScrollView } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Slider from '@react-native-community/slider';
 import { useAudioStore } from '@/store/useAudioStore';
 import * as Haptics from 'expo-haptics';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
+import { OmSeekBar } from '@/components/player/OmSeekBar';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -222,16 +222,12 @@ export default function PlayerModalScreen() {
           </View>
         </View>
 
-        {/* Progress Bar (Slider) & Timestamps */}
+        {/* Progress Bar (Glowing Golden Om Seek Bar) & Timestamps */}
         <View className="w-full">
-          <Slider
-            style={{ width: '100%', height: 40 }}
-            minimumValue={0}
-            maximumValue={safeDuration}
+          <OmSeekBar
             value={Math.min(currentDisplayPosition, safeDuration)}
-            minimumTrackTintColor="#FF7F50"
-            maximumTrackTintColor="#333333"
-            thumbTintColor="#FF7F50"
+            maximumValue={safeDuration}
+            isPlaying={isPlaying}
             onValueChange={(val) => {
               setIsSeeking(true);
               setSeekValue(val);
