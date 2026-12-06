@@ -1,0 +1,14 @@
+name: Publish OTA Update
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  publish_update:
+    name: Publish OTA Update
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: android
