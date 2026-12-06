@@ -1,0 +1,37 @@
+{
+  "aartis": [
+    {
+      "id": "deity_ganesha",
+      "title": "जय गणेश जय गणेश देवा",
+      "deityName": "भगवान श्री गणेश",
+      "aartiTitle": "श्री गणेश आरती",
+      "tagline": "विघ्नहर्ता एवं प्रथम पूज्य",
+      "type": "गणेश आरती",
+      "url": "https://cdn.example.com/audio/ganesha_aarti.mp3",
+      "thumbnailUrl": "https://cdn.example.com/images/deities/ganesha.jpg",
+      "mantraPreview": "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ",
+      "blessing": "ऋद्धि-सिद्धि एवं सर्व कार्य सिद्धि",
+      "lyrics": [
+        "जय गणेश जय गणेश जय गणेश देवा।",
+        "माता जाकी पार्वती पिता महादेवा॥",
+        "एक दंत दयावंत चार भुजा धारी।",
+        "माथे सिन्दूर सोहे मूसे की सवारी॥"
+      ]
+    }
+  ],
+  "mantras": [
+    {
+      "id": "1",
+      "title": "Gayatri Mantra",
+      "type": "Vedic Chanting",
+      "url": "https://cdn.example.com/audio/gayatri_mantra.mp3",
+      "thumbnailUrl": "https://cdn.example.com/images/mantras/gayatri.jpg",
+      "lyrics": [
+        "ॐ भूर्भुवः स्वः।",
+        "तत्सवितुर्वरेण्यं।",
+        "भर्गो देवस्य धीमहि।",
+        "धियो यो नः प्रचोदयात्॥"
+      ]
+    }
+  ]
+}

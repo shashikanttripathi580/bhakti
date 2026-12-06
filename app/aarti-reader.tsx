@@ -12,7 +12,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useAudioStore } from '@/store/useAudioStore';
-import { DEITY_AARTIS } from '@/constants/deitiesData';
+import { useCatalogStore } from '@/store/useCatalogStore';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
 
@@ -21,15 +21,16 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export default function AartiReaderScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying } = useAudioStore();
+  const { aartis } = useCatalogStore();
 
   // Find target Aarti from id or fallback to currentTrack or first deity
   const aartiData = useMemo(() => {
     if (id) {
-      const found = DEITY_AARTIS.find((item) => item.id === id);
+      const found = aartis.find((item) => item.id === id);
       if (found) return found;
     }
     if (currentTrack) {
-      const found = DEITY_AARTIS.find((item) => item.id === currentTrack.id);
+      const found = aartis.find((item) => item.id === currentTrack.id);
       if (found) return found;
       // If it's a mantra with lyrics
       if (currentTrack.lyrics && currentTrack.lyrics.length > 0) {
@@ -50,8 +51,8 @@ export default function AartiReaderScreen() {
         };
       }
     }
-    return DEITY_AARTIS[0];
-  }, [id, currentTrack]);
+    return aartis[0];
+  }, [id, currentTrack, aartis]);
 
   // Reader Font Size State: 'sm' (16px), 'md' (19px), 'lg' (22px), 'xl' (26px)
   const [fontSizeLevel, setFontSizeLevel] = useState<'md' | 'lg' | 'xl'>('md');

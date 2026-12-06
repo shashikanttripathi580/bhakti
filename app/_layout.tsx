@@ -1,5 +1,5 @@
 import '../global.css';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LogBox } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAudioController } from '@/hooks/useAudioController';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { OmLaunchLoader } from '@/components/common/OmLoader';
+import { useCatalogStore } from '@/store/useCatalogStore';
 
 // Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
 LogBox.ignoreLogs([
@@ -22,6 +23,11 @@ export default function RootLayout() {
   useAudioController();
   // Check and apply Expo OTA updates automatically in release builds
   useOtaUpdates();
+
+  // Fetch remote song/lyrics catalog if CATALOG_URL is configured (falls back to local)
+  useEffect(() => {
+    void useCatalogStore.getState().fetchCatalog();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#121212' }}>

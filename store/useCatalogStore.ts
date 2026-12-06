@@ -1,0 +1,129 @@
+import { create } from 'zustand';
+import { CATALOG_URL } from '@/constants/catalogConfig';
+import { DEITY_AARTIS, DeityCardItem } from '@/constants/deitiesData';
+import { DEFAULT_MANTRAS } from '@/constants/mantrasData';
+import { Track } from '@/store/useAudioStore';
+
+interface RemoteAartiPayload {
+  id: string;
+  title: string;
+  deityName: string;
+  aartiTitle: string;
+  tagline: string;
+  type?: string;
+  url: string;
+  thumbnailUrl?: string;
+  mantraPreview?: string;
+  blessing?: string;
+  lyrics: string[];
+}
+
+interface RemoteMantraPayload {
+  id: string;
+  title: string;
+  type?: string;
+  url: string;
+  thumbnailUrl?: string;
+  lyrics?: string[];
+}
+
+interface RemoteCatalogPayload {
+  aartis?: RemoteAartiPayload[];
+  mantras?: RemoteMantraPayload[];
+}
+
+export interface CatalogStore {
+  aartis: DeityCardItem[];
+  mantras: Track[];
+  source: 'local' | 'remote';
+  isLoading: boolean;
+  error: string | null;
+  fetchCatalog: () => Promise<void>;
+}
+
+const REQUEST_TIMEOUT_MS = 8000;
+
+function mapRemoteAarti(item: RemoteAartiPayload): DeityCardItem {
+  const localMatch = DEITY_AARTIS.find((a) => a.id === item.id);
+  const remoteImage = item.thumbnailUrl ? { uri: item.thumbnailUrl } : undefined;
+  return {
+    id: item.id,
+    title: item.title,
+    deityName: item.deityName,
+    aartiTitle: item.aartiTitle,
+    tagline: item.tagline,
+    type: item.type ?? localMatch?.type ?? 'आरती',
+    url: item.url,
+    thumbnailUrl: item.thumbnailUrl,
+    imageSource: remoteImage ?? localMatch?.imageSource,
+    audioSource: item.url ? undefined : localMatch?.audioSource,
+    mantraPreview: item.mantraPreview ?? localMatch?.mantraPreview ?? '',
+    blessing: item.blessing ?? localMatch?.blessing ?? '',
+    lyrics: Array.isArray(item.lyrics) ? item.lyrics : (localMatch?.lyrics ?? []),
+  };
+}
+
+function mapRemoteMantra(item: RemoteMantraPayload): Track {
+  const localMatch = DEFAULT_MANTRAS.find((m) => m.id === item.id);
+  const remoteImage = item.thumbnailUrl ? { uri: item.thumbnailUrl } : undefined;
+  return {
+    id: item.id,
+    title: item.title,
+    type: item.type ?? localMatch?.type ?? 'Mantra',
+    url: item.url,
+    thumbnailUrl: item.thumbnailUrl,
+    imageSource: remoteImage ?? localMatch?.imageSource,
+    audioSource: item.url ? undefined : localMatch?.audioSource,
+    lyrics: Array.isArray(item.lyrics) ? item.lyrics : (localMatch?.lyrics ?? []),
+  };
+}
+
+export const useCatalogStore = create<CatalogStore>((set, get) => ({
+  aartis: DEITY_AARTIS,
+  mantras: DEFAULT_MANTRAS,
+  source: 'local',
+  isLoading: false,
+  error: null,
+
+  fetchCatalog: async () => {
+    if (!CATALOG_URL || get().isLoading) {
+      return;
+    }
+
+    set({ isLoading: true, error: null });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(CATALOG_URL, { signal: controller.signal });
+      if (!response.ok) {
+        throw new Error(`Catalog fetch failed (${response.status})`);
+      }
+
+      const data = (await response.json()) as RemoteCatalogPayload;
+      const nextAartis =
+        Array.isArray(data.aartis) && data.aartis.length > 0
+          ? data.aartis.filter((a) => a && a.id && a.title && a.url).map(mapRemoteAarti)
+          : DEITY_AARTIS;
+      const nextMantras =
+        Array.isArray(data.mantras) && data.mantras.length > 0
+          ? data.mantras.filter((m) => m && m.id && m.title && m.url).map(mapRemoteMantra)
+          : DEFAULT_MANTRAS;
+
+      set({
+        aartis: nextAartis,
+        mantras: nextMantras,
+        source: 'remote',
+        isLoading: false,
+        error: null,
+      });
+    } catch (err) {
+      set({
+        isLoading: false,
+        error: err instanceof Error ? err.message : 'Unable to load remote catalog',
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+}));
