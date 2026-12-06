@@ -56,6 +56,11 @@
     "ota": "eas update --channel production --environment production"
   },
   "expo": {
+    "autolinking": {
+      "exclude": [
+        "expo-av"
+      ]
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [
