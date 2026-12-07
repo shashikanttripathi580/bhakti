@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, LayoutChangeEvent, GestureResponderEvent } from 'react-native';
+import { View, Image, LayoutChangeEvent, GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
@@ -19,12 +19,15 @@ export interface OmSeekBarProps {
   onSlidingComplete?: (val: number) => void;
 }
 
-const THUMB_SIZE = 30;
-const TRACK_HEIGHT = 6;
+const RATH_WIDTH = 64;
+const RATH_HEIGHT = 40;
+const TRACK_HEIGHT = 5;
+const CONTAINER_HEIGHT = 52;
+const SURYA_RATH_IMAGE = require('../../assets/images/surya-rath.png');
 
 /**
- * Interactive devotional audio progress bar with a glowing golden Hindi "ॐ"
- * orb thumb supporting tap and drag seeking.
+ * Interactive devotional audio progress bar where Surya Dev's golden Rath
+ * (chariot) rides along the saffron sun-path as playback progresses.
  */
 export const OmSeekBar: React.FC<OmSeekBarProps> = ({
   value,
@@ -41,29 +44,50 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
   const grantPageXRef = useRef<number>(0);
   const lastValueRef = useRef<number>(value);
 
-  const pulse = useSharedValue(1);
+  const gallopY = useSharedValue(0);
+  const tiltDeg = useSharedValue(0);
+  const scale = useSharedValue(1);
 
   useEffect(() => {
     if (isPlaying && !isDragging) {
-      pulse.value = withRepeat(
+      scale.value = withTiming(1, { duration: 150 });
+      gallopY.value = withRepeat(
         withSequence(
-          withTiming(1.08, { duration: 750, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0.96, { duration: 750, easing: Easing.inOut(Easing.ease) })
+          withTiming(-2.2, { duration: 280, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.6, { duration: 280, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      );
+      tiltDeg.value = withRepeat(
+        withSequence(
+          withTiming(-1.8, { duration: 420, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1.6, { duration: 420, easing: Easing.inOut(Easing.ease) })
         ),
         -1,
         true
       );
     } else {
-      cancelAnimation(pulse);
-      pulse.value = withTiming(isDragging ? 1.18 : 1, { duration: 140 });
+      cancelAnimation(gallopY);
+      cancelAnimation(tiltDeg);
+      gallopY.value = withTiming(0, { duration: 140 });
+      tiltDeg.value = withTiming(0, { duration: 140 });
+      scale.value = withTiming(isDragging ? 1.14 : 1, { duration: 140 });
     }
-    return () => {
-      cancelAnimation(pulse);
-    };
-  }, [isPlaying, isDragging, pulse]);
 
-  const thumbScaleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }],
+    return () => {
+      cancelAnimation(gallopY);
+      cancelAnimation(tiltDeg);
+      cancelAnimation(scale);
+    };
+  }, [isPlaying, isDragging, gallopY, tiltDeg, scale]);
+
+  const rathAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: gallopY.value },
+      { rotate: `${tiltDeg.value}deg` },
+      { scale: scale.value },
+    ],
   }));
 
   const clampValueFromX = (locationX: number): number => {
@@ -115,9 +139,9 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
   const clampedValue = Math.max(0, Math.min(safeMax, value));
   const progressRatio = clampedValue / safeMax;
   const fillWidth = trackWidth * progressRatio;
-  const thumbLeft = Math.max(
+  const rathLeft = Math.max(
     0,
-    Math.min(trackWidth - THUMB_SIZE, fillWidth - THUMB_SIZE / 2)
+    Math.min(trackWidth - RATH_WIDTH, fillWidth - RATH_WIDTH * 0.36)
   );
 
   return (
@@ -131,14 +155,15 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
       onResponderRelease={handleRelease}
       onResponderTerminate={handleTerminate}
       accessibilityRole="adjustable"
-      accessibilityLabel="Audio playback progress"
+      accessibilityLabel="Audio playback progress with Surya Dev Rath"
       style={{
         width: '100%',
-        height: 40,
-        justifyContent: 'center',
+        height: CONTAINER_HEIGHT,
+        justifyContent: 'flex-end',
+        paddingBottom: 6,
       }}
     >
-      {/* Background Track */}
+      {/* Background Sun-Path Track */}
       <View
         pointerEvents="none"
         style={{
@@ -149,7 +174,7 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
           overflow: 'hidden',
         }}
       >
-        {/* Active Saffron Progress Fill */}
+        {/* Active Golden-Saffron Progress Trail */}
         <View
           style={{
             height: '100%',
@@ -160,41 +185,32 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
         />
       </View>
 
-      {/* Glowing Golden Om Orb Thumb */}
+      {/* Surya Dev Chariot (Rath) Riding Above the Progress Track */}
       {trackWidth > 0 && (
         <Animated.View
           pointerEvents="none"
           style={[
-            thumbScaleStyle,
+            rathAnimatedStyle,
             {
               position: 'absolute',
-              left: thumbLeft,
-              width: THUMB_SIZE,
-              height: THUMB_SIZE,
-              borderRadius: THUMB_SIZE / 2,
-              backgroundColor: '#1E1410',
-              borderWidth: 2,
-              borderColor: '#FFD700',
+              left: rathLeft,
+              bottom: 7,
+              width: RATH_WIDTH,
+              height: RATH_HEIGHT,
               alignItems: 'center',
               justifyContent: 'center',
-              elevation: 6,
               shadowColor: '#FFD700',
               shadowOffset: { width: 0, height: 0 },
-              shadowOpacity: isPlaying || isDragging ? 0.8 : 0.45,
+              shadowOpacity: isPlaying || isDragging ? 0.75 : 0.4,
               shadowRadius: 8,
             },
           ]}
         >
-          <Text
-            style={{
-              color: '#FFD700',
-              fontSize: 15,
-              fontWeight: '700',
-              includeFontPadding: false,
-            }}
-          >
-            ॐ
-          </Text>
+          <Image
+            source={SURYA_RATH_IMAGE}
+            style={{ width: RATH_WIDTH, height: RATH_HEIGHT }}
+            resizeMode="contain"
+          />
         </Animated.View>
       )}
     </View>

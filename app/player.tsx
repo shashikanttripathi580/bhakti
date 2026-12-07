@@ -222,7 +222,7 @@ export default function PlayerModalScreen() {
           </View>
         </View>
 
-        {/* Progress Bar (Glowing Golden Om Seek Bar) & Timestamps */}
+        {/* Progress Bar (Surya Dev Rath Seek Bar) & Timestamps */}
         <View className="w-full">
           <OmSeekBar
             value={Math.min(currentDisplayPosition, safeDuration)}
@@ -238,7 +238,7 @@ export default function PlayerModalScreen() {
             }}
           />
 
-          <View className="flex-row justify-between px-1 -mt-1">
+          <View className="flex-row justify-between px-1 mt-0.5">
             <Text className="text-neutral-400 text-xs font-mono">
               {formatTime(currentDisplayPosition)}
             </Text>
