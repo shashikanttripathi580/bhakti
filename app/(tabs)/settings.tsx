@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, Switch, TouchableOpacity, Image, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { Header } from '@/components/common/Header';
 import { SocialLinksRow } from '@/components/common/SocialLinksRow';
-import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
-import { useAudioStore } from '@/store/useAudioStore';
-import { useUserStore } from '@/store/useUserStore';
-import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
-import { ThemePreference } from '@/constants/theme';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
+import { ThemePreference } from '@/constants/theme';
+import { useAudioStore } from '@/store/useAudioStore';
+import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
+import { useUserStore } from '@/store/useUserStore';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import * as Updates from 'expo-updates';
+import { useState } from 'react';
+import { Image, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const THEME_OPTIONS: {
   id: ThemePreference;
@@ -19,10 +19,10 @@ const THEME_OPTIONS: {
   hindi: string;
   icon: 'moon' | 'sunny' | 'phone-portrait-outline';
 }[] = [
-  { id: 'dark', label: 'Dark', hindi: 'रात्रि', icon: 'moon' },
-  { id: 'light', label: 'Light', hindi: 'प्रभात', icon: 'sunny' },
-  { id: 'system', label: 'Auto', hindi: 'सिस्टम', icon: 'phone-portrait-outline' },
-];
+    { id: 'dark', label: 'Dark', hindi: 'रात्रि', icon: 'moon' },
+    { id: 'light', label: 'Light', hindi: 'प्रभात', icon: 'sunny' },
+    { id: 'system', label: 'Auto', hindi: 'सिस्टम', icon: 'phone-portrait-outline' },
+  ];
 
 export default function SettingsScreen() {
   const { currentTrack, isPlaying, isLooping, setIsLooping, resetTrack } = useAudioStore();
@@ -61,7 +61,7 @@ export default function SettingsScreen() {
     if (hapticsEnabled) {
       try {
         Haptics.selectionAsync();
-      } catch {}
+      } catch { }
     }
     setThemePreference(pref);
   };
@@ -191,7 +191,7 @@ export default function SettingsScreen() {
                 onPress={() => {
                   try {
                     Haptics.selectionAsync();
-                  } catch {}
+                  } catch { }
                   setEditingName(false);
                   signOut();
                 }}
@@ -377,7 +377,7 @@ export default function SettingsScreen() {
                   if (hapticsEnabled) {
                     try {
                       Haptics.selectionAsync();
-                    } catch {}
+                    } catch { }
                   }
                   setIsLooping(val);
                 }}
@@ -402,7 +402,7 @@ export default function SettingsScreen() {
                   if (hapticsEnabled) {
                     try {
                       Haptics.selectionAsync();
-                    } catch {}
+                    } catch { }
                   }
                   setHighQualityAudio(val);
                 }}

@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { getActivePlatformGoogleClientId } from '@/constants/authConfig';
 import { useUserStore } from '@/store/useUserStore';
+import { createGooglePkceSession, parseOAuthCallbackParams } from '@/utils/googleOAuth';
 
 try {
   WebBrowser.maybeCompleteAuthSession();
@@ -19,12 +20,10 @@ try {
   // Safe no-op if browser session completion is unavailable
 }
 
-const GOOGLE_DISCOVERY = {
-  authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
-  tokenEndpoint: 'https://oauth2.googleapis.com/token',
-  revocationEndpoint: 'https://oauth2.googleapis.com/revoke',
-  userInfoEndpoint: 'https://openidconnect.googleapis.com/v1/userinfo',
-};
+const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
+const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
+const GOOGLE_USERINFO_ENDPOINT = 'https://openidconnect.googleapis.com/v1/userinfo';
+const ANDROID_REDIRECT_URI = 'com.shashikanttripathi.bhakti:/oauthredirect';
 
 export interface GoogleSignInButtonProps {
   label?: string;
@@ -52,64 +51,87 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       return;
     }
 
-    let AuthSession: typeof import('expo-auth-session') | null = null;
-    try {
-      AuthSession = require('expo-auth-session') as typeof import('expo-auth-session');
-    } catch {
-      AuthSession = null;
-    }
-
-    if (!AuthSession) {
-      Alert.alert(
-        'Update Required',
-        'Google Sign-In requires the latest Android APK build. Please enter your name above to continue.'
-      );
-      return;
-    }
-
     setIsLoading(true);
     try {
-      const redirectUri = AuthSession.makeRedirectUri({
-        native: 'com.shashikanttripathi.bhakti:/oauthredirect',
+      const isWeb = Platform.OS === 'web';
+      const redirectUri = isWeb
+        ? typeof window !== 'undefined'
+          ? window.location.origin
+          : ''
+        : ANDROID_REDIRECT_URI;
+
+      const { state, codeVerifier, codeChallenge } = createGooglePkceSession();
+
+      const authParams = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: isWeb ? 'token' : 'code',
+        scope:
+          'openid https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+        state,
+        prompt: 'select_account',
       });
 
-      const useImplicitWeb = Platform.OS === 'web';
-      const request = new AuthSession.AuthRequest({
-        clientId,
-        redirectUri,
-        scopes: [
-          'openid',
-          'https://www.googleapis.com/auth/userinfo.profile',
-          'https://www.googleapis.com/auth/userinfo.email',
-        ],
-        responseType: useImplicitWeb
-          ? AuthSession.ResponseType.Token
-          : AuthSession.ResponseType.Code,
-        usePKCE: !useImplicitWeb,
-      });
+      if (!isWeb) {
+        authParams.append('code_challenge', codeChallenge);
+        authParams.append('code_challenge_method', 'S256');
+      }
 
-      const result = await request.promptAsync(GOOGLE_DISCOVERY);
-      if (result.type !== 'success') {
-        if (result.type === 'error') {
-          Alert.alert('Google Sign-In Failed', 'कृपया पुनः प्रयास करें या ऊपर अपना नाम लिखें।');
-        }
+      const authUrl = `${GOOGLE_AUTH_ENDPOINT}?${authParams.toString()}`;
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
+
+      if (result.type !== 'success' || !('url' in result) || !result.url) {
         return;
       }
 
-      let accessToken = result.authentication?.accessToken || result.params?.access_token;
-      if (!accessToken && result.params?.code) {
-        const tokenResponse = await AuthSession.exchangeCodeAsync(
-          {
-            clientId,
-            redirectUri,
-            code: result.params.code,
-            extraParams: {
-              code_verifier: request.codeVerifier || '',
-            },
-          },
-          GOOGLE_DISCOVERY
+      const callbackParams = parseOAuthCallbackParams(result.url);
+
+      if (callbackParams.error) {
+        Alert.alert(
+          'Google Sign-In Failed',
+          callbackParams.error_description ||
+            callbackParams.error ||
+            'कृपया पुनः प्रयास करें या ऊपर अपना नाम लिखें।'
         );
-        accessToken = tokenResponse.accessToken;
+        return;
+      }
+
+      if (callbackParams.state && callbackParams.state !== state) {
+        Alert.alert('Google Sign-In Error', 'Security verification mismatch. Please try again.');
+        return;
+      }
+
+      let accessToken = callbackParams.access_token;
+      if (!accessToken && callbackParams.code) {
+        const bodyParams = new URLSearchParams({
+          client_id: clientId,
+          code: callbackParams.code,
+          code_verifier: codeVerifier,
+          grant_type: 'authorization_code',
+          redirect_uri: redirectUri,
+        });
+
+        const tokenRes = await fetch(GOOGLE_TOKEN_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: bodyParams.toString(),
+        });
+
+        const tokenJson = (await tokenRes.json()) as {
+          access_token?: string;
+          error?: string;
+          error_description?: string;
+        };
+
+        if (!tokenRes.ok || !tokenJson.access_token) {
+          throw new Error(
+            tokenJson.error_description || tokenJson.error || `Token exchange failed (${tokenRes.status})`
+          );
+        }
+
+        accessToken = tokenJson.access_token;
       }
 
       if (!accessToken) {
@@ -117,14 +139,15 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         return;
       }
 
-      const res = await fetch(GOOGLE_DISCOVERY.userInfoEndpoint, {
+      const userRes = await fetch(GOOGLE_USERINFO_ENDPOINT, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      if (!res.ok) {
-        throw new Error(`Profile request failed (${res.status})`);
+
+      if (!userRes.ok) {
+        throw new Error(`Profile request failed (${userRes.status})`);
       }
 
-      const profile = (await res.json()) as {
+      const profile = (await userRes.json()) as {
         name?: string;
         email?: string;
         picture?: string;
@@ -136,10 +159,11 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         photoUrl: profile.picture,
       });
       onSuccess?.();
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? `\n(${err.message})` : '';
       Alert.alert(
         'Google Sign-In Error',
-        'Google से जुड़ने में समस्या आई। कृपया पुनः प्रयास करें या ऊपर अपना नाम लिखें।'
+        `Google से जुड़ने में समस्या आई। कृपया पुनः प्रयास करें या ऊपर अपना नाम लिखें।${detail}`
       );
     } finally {
       setIsLoading(false);
