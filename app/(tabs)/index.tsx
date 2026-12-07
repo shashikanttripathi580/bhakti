@@ -18,6 +18,8 @@ import { useAudioStore, Track } from '@/store/useAudioStore';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useUserStore } from '@/store/useUserStore';
 import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
+import { useViewsStore } from '@/store/useViewsStore';
+import { formatViewCount } from '@/constants/viewsConfig';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
@@ -55,6 +57,8 @@ export default function HomeScreen() {
     useAudioStore();
   const { aartis, mantras, stutis, error, fetchCatalog } = useCatalogStore();
   const user = useUserStore((state) => state.user);
+  const viewCounts = useViewsStore((state) => state.counts);
+  const fetchViews = useViewsStore((state) => state.fetchViews);
   const theme = useAppTheme();
   const toggleLightDark = useThemeStore((state) => state.toggleLightDark);
   const systemScheme = useColorScheme();
@@ -109,11 +113,11 @@ export default function HomeScreen() {
     } catch {}
     setIsRefreshing(true);
     try {
-      await fetchCatalog(true);
+      await Promise.all([fetchCatalog(true), fetchViews(true)]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchCatalog]);
+  }, [fetchCatalog, fetchViews]);
 
   const handleSelectCategory = (categoryId: HomeCategoryId) => {
     try {
@@ -285,9 +289,17 @@ export default function HomeScreen() {
             </View>
           )}
 
-          <Text numberOfLines={1} style={{ color: theme.textMuted }} className="text-[10px] mb-2">
-            {item.tagline}
-          </Text>
+          <View className="flex-row items-center justify-between mb-2" style={{ gap: 6 }}>
+            <Text numberOfLines={1} style={{ color: theme.textMuted }} className="text-[10px] flex-1">
+              {item.tagline}
+            </Text>
+            <View className="flex-row items-center">
+              <Ionicons name="eye-outline" size={11} color={theme.textMuted} style={{ marginRight: 3 }} />
+              <Text style={{ color: theme.textMuted }} className="text-[10px] font-semibold font-mono">
+                {formatViewCount(viewCounts[item.id])}
+              </Text>
+            </View>
+          </View>
 
           {/* Quick Action Buttons: Read Aarti Text & Listen Audio */}
           <View
@@ -414,9 +426,12 @@ export default function HomeScreen() {
             >
               {item.type}
             </Text>
-            <Text style={{ color: theme.textSubtle }} className="text-[10px] font-mono">
-              जाप
-            </Text>
+            <View className="flex-row items-center">
+              <Ionicons name="eye-outline" size={10} color={theme.textSubtle} style={{ marginRight: 2 }} />
+              <Text style={{ color: theme.textSubtle }} className="text-[10px] font-mono">
+                {formatViewCount(viewCounts[item.id])}
+              </Text>
+            </View>
           </View>
         </View>
       </TouchableOpacity>

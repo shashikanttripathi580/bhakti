@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
 import { useAudioStore, Track } from '@/store/useAudioStore';
+import { useViewsStore } from '@/store/useViewsStore';
 
 // 1. Modern expo-audio (SDK 57)
 let ExpoAudioModule: typeof import('expo-audio') | null = null;
@@ -30,7 +31,7 @@ export function useAudioController() {
   const simulationTimerRef = useRef<any>(null);
   const positionRef = useRef<number>(0);
 
-  const { currentTrack, isPlaying, duration, setIsPlaying, updateProgress } = useAudioStore();
+  const { currentTrack, isPlaying, setIsPlaying, updateProgress } = useAudioStore();
 
   // 1. Initialize audio mode safely if native module exists
   useEffect(() => {
@@ -126,7 +127,9 @@ export function useAudioController() {
           updateProgress(0, trackDurationMillis);
           const store = useAudioStore.getState();
           if (store.isLooping) {
-            // Keep playing current track in loop
+            if (store.currentTrack?.id) {
+              void useViewsStore.getState().recordTrackPlay(store.currentTrack.id);
+            }
           } else if (store.playlist.length > 1) {
             store.playNextTrack();
           } else {
@@ -147,6 +150,8 @@ export function useAudioController() {
     async function loadAndPlay(track: Track) {
       await unloadCurrentSound();
       if (seq !== loadSequenceRef.current) return;
+
+      void useViewsStore.getState().recordTrackPlay(track.id);
 
       // Method A: Modern expo-audio (SDK 57)
       if (ExpoAudioModule && typeof ExpoAudioModule.createAudioPlayer === 'function') {
@@ -180,11 +185,13 @@ export function useAudioController() {
                     p.seekTo(0);
                     p.play();
                   }
+                  void useViewsStore.getState().recordTrackPlay(track.id);
                 } else if (store.playlist.length > 1) {
                   store.playNextTrack();
                 } else if (typeof p.seekTo === 'function') {
                   p.seekTo(0);
                   p.play();
+                  void useViewsStore.getState().recordTrackPlay(track.id);
                 }
               }
             }
@@ -218,6 +225,7 @@ export function useAudioController() {
             if (store.isLooping) {
               audio.currentTime = 0;
               audio.play();
+              void useViewsStore.getState().recordTrackPlay(track.id);
             } else if (store.playlist.length > 1) {
               store.playNextTrack();
             } else {
@@ -251,6 +259,7 @@ export function useAudioController() {
                 const store = useAudioStore.getState();
                 if (store.isLooping) {
                   sound.replayAsync?.();
+                  void useViewsStore.getState().recordTrackPlay(track.id);
                 } else if (store.playlist.length > 1) {
                   store.playNextTrack();
                 } else {

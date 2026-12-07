@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS track_views (
+  track_id TEXT PRIMARY KEY,
+  views INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);

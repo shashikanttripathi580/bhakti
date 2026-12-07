@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useAppTheme } from '@/store/useThemeStore';
+import { useViewsStore } from '@/store/useViewsStore';
+import { formatViewCount } from '@/constants/viewsConfig';
 import * as Haptics from 'expo-haptics';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
@@ -14,6 +16,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function PlayerModalScreen() {
   const theme = useAppTheme();
+  const viewCounts = useViewsStore((state) => state.counts);
   const {
     currentTrack,
     isPlaying,
@@ -225,7 +228,7 @@ export default function PlayerModalScreen() {
           >
             {currentTrack?.title ?? 'Sacred Mantra'}
           </Text>
-          <View className="flex-row items-center mt-1.5">
+          <View className="flex-row items-center mt-1.5" style={{ gap: 8 }}>
             <View
               style={{
                 backgroundColor: theme.primarySoft,
@@ -237,6 +240,21 @@ export default function PlayerModalScreen() {
                 {currentTrack?.type ?? 'Bhajan / Mantra'}
               </Text>
             </View>
+
+            {currentTrack?.id ? (
+              <View
+                style={{
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                }}
+                className="px-2.5 py-0.5 rounded-full border flex-row items-center"
+              >
+                <Ionicons name="eye-outline" size={12} color={theme.gold} style={{ marginRight: 4 }} />
+                <Text style={{ color: theme.textSecondary }} className="text-[11px] font-semibold font-mono">
+                  {`${formatViewCount(viewCounts[currentTrack.id])} views`}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 

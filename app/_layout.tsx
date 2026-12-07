@@ -13,6 +13,7 @@ import { WelcomeAuthModal } from '@/components/auth/WelcomeAuthModal';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useUserStore } from '@/store/useUserStore';
 import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
+import { useViewsStore } from '@/store/useViewsStore';
 
 // Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
 LogBox.ignoreLogs([
@@ -96,11 +97,12 @@ export default function RootLayout() {
   // Check and download Expo OTA updates silently in release builds
   useOtaUpdates();
 
-  // Hydrate stored theme, user name/profile, and fetch remote song/lyrics catalog
+  // Hydrate stored theme, user name/profile, and fetch remote song/lyrics catalog & global views
   useEffect(() => {
     void useThemeStore.getState().hydrateTheme();
     void useUserStore.getState().hydrateUser();
     void useCatalogStore.getState().fetchCatalog();
+    void useViewsStore.getState().fetchViews();
   }, []);
 
   return (

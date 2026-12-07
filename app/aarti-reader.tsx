@@ -14,6 +14,8 @@ import * as Haptics from 'expo-haptics';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useAppTheme } from '@/store/useThemeStore';
+import { useViewsStore } from '@/store/useViewsStore';
+import { formatViewCount } from '@/constants/viewsConfig';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
 
@@ -24,6 +26,7 @@ export default function AartiReaderScreen() {
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying } = useAudioStore();
   const { aartis, stutis } = useCatalogStore();
   const theme = useAppTheme();
+  const viewCounts = useViewsStore((state) => state.counts);
 
   // Find target Aarti/Stuti from id or fallback to currentTrack or first deity
   const aartiData = useMemo(() => {
@@ -243,6 +246,21 @@ export default function AartiReaderScreen() {
           >
             <Text style={{ color: theme.gold }} className="text-xs font-serif italic text-center">
               ॥ {aartiData.mantraPreview} ॥
+            </Text>
+          </View>
+
+          {/* Global Play Views Pill */}
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="mt-2 px-3 py-1 rounded-full flex-row items-center"
+          >
+            <Ionicons name="eye-outline" size={12} color={theme.gold} style={{ marginRight: 5 }} />
+            <Text style={{ color: theme.textSecondary }} className="text-[11px] font-semibold font-mono">
+              {`${formatViewCount(viewCounts[aartiData.id])} बार सुना गया (Global)`}
             </Text>
           </View>
         </View>
