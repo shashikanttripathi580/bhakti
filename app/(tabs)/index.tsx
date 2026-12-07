@@ -30,6 +30,26 @@ import {
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 
+const HINDI_AUSPICIOUS_DAYS = [
+  'शुभ रविवार',
+  'शुभ सोमवार',
+  'शुभ मंगलवार',
+  'शुभ बुधवार',
+  'शुभ गुरुवार',
+  'शुभ शुक्रवार',
+  'शुभ शनिवार',
+] as const;
+
+function getTodayHindiGreeting(): string {
+  return HINDI_AUSPICIOUS_DAYS[new Date().getDay()] ?? 'शुभ दिन';
+}
+
+function formatHonorificName(rawName: string): string {
+  const clean = rawName.trim();
+  if (!clean) return 'भक्त जी';
+  return /(?:\s+ji|जी)$/i.test(clean) ? clean : `${clean} जी`;
+}
+
 export default function HomeScreen() {
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying, setPlaylist } =
     useAudioStore();
@@ -39,6 +59,7 @@ export default function HomeScreen() {
   const toggleLightDark = useThemeStore((state) => state.toggleLightDark);
   const systemScheme = useColorScheme();
   const { width: windowWidth } = useWindowDimensions();
+  const todayHindiGreeting = React.useMemo(() => getTodayHindiGreeting(), []);
 
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState<HomeCategoryId>('all');
@@ -424,23 +445,60 @@ export default function HomeScreen() {
       >
         {/* Hero Header */}
         <View className="mb-4">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <View className="flex-row items-center">
+          <View className="flex-row items-center justify-between mb-2">
+            {/* Left: Dynamic Hindi Auspicious Day */}
+            <View className="flex-1 flex-row items-center pr-1">
               <View
                 style={{
                   width: 6,
                   height: 6,
                   borderRadius: 3,
                   backgroundColor: theme.goldBright,
-                  marginRight: 6,
+                  marginRight: 5,
                 }}
               />
-              <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest">
-                {"ॐ Today's Darshan"}
+              <Text
+                numberOfLines={1}
+                style={{ color: theme.gold }}
+                className="text-xs font-bold tracking-wide"
+              >
+                {todayHindiGreeting}
               </Text>
             </View>
 
-            <View className="flex-row items-center" style={{ gap: 8 }}>
+            {/* Center: Sacred Circular Emblem (Deity Circle Slot — Om for now) */}
+            <View
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                backgroundColor: theme.omBadgeBg,
+                borderColor: theme.goldBright,
+                borderWidth: 1.5,
+                elevation: 4,
+                shadowColor: theme.goldBright,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.35,
+                shadowRadius: 5,
+                marginHorizontal: 6,
+              }}
+              className="items-center justify-center overflow-hidden"
+              accessibilityLabel="Sacred Om emblem"
+            >
+              <Text
+                style={{
+                  color: theme.goldBright,
+                  fontSize: 17,
+                  fontWeight: '800',
+                  includeFontPadding: false,
+                }}
+              >
+                ॐ
+              </Text>
+            </View>
+
+            {/* Right: Light/Dark Quick Toggle + Sanatan Bhakti Badge */}
+            <View className="flex-1 flex-row items-center justify-end pl-1" style={{ gap: 5 }}>
               <TouchableOpacity
                 activeOpacity={0.82}
                 onPress={handleQuickToggleTheme}
@@ -449,15 +507,15 @@ export default function HomeScreen() {
                   borderColor: theme.border,
                   borderWidth: 1,
                 }}
-                className="px-2.5 py-1 rounded-full flex-row items-center"
+                className="px-2 py-0.5 rounded-full flex-row items-center"
                 accessibilityRole="button"
                 accessibilityLabel={theme.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
                 <Ionicons
                   name={theme.isDark ? 'sunny-outline' : 'moon-outline'}
-                  size={12}
+                  size={11}
                   color={theme.gold}
-                  style={{ marginRight: 4 }}
+                  style={{ marginRight: 3 }}
                 />
                 <Text style={{ color: theme.textSecondary }} className="text-[10px] font-semibold">
                   {theme.isDark ? 'Light' : 'Dark'}
@@ -469,9 +527,9 @@ export default function HomeScreen() {
                   backgroundColor: theme.primarySoft,
                   borderColor: theme.primaryBorder,
                 }}
-                className="px-2.5 py-0.5 rounded-full border"
+                className="px-2 py-0.5 rounded-full border"
               >
-                <Text style={{ color: theme.primary }} className="text-[10px] font-bold">
+                <Text numberOfLines={1} style={{ color: theme.primary }} className="text-[10px] font-bold">
                   सनातन भक्ति
                 </Text>
               </View>
@@ -498,7 +556,7 @@ export default function HomeScreen() {
                 />
               ) : null}
               <Text style={{ color: theme.gold }} className="text-xs font-semibold">
-                {`🙏 नमस्ते, ${user.name}`}
+                {`🙏 नमस्ते, ${formatHonorificName(user.name)}`}
               </Text>
             </View>
           ) : null}
