@@ -6,6 +6,9 @@ import {
   FlatList,
   Image,
   TouchableOpacity,
+  TextInput,
+  RefreshControl,
+  Keyboard,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,14 +18,24 @@ import { useCatalogStore } from '@/store/useCatalogStore';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
+import {
+  filterCatalogItems,
+  getAvailableCategories,
+  HomeCategoryId,
+} from '@/utils/catalogFilter';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying, setPlaylist } =
     useAudioStore();
-  const { aartis, mantras } = useCatalogStore();
+  const { aartis, mantras, error, fetchCatalog } = useCatalogStore();
   const { width: windowWidth } = useWindowDimensions();
+
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [selectedCategory, setSelectedCategory] = React.useState<HomeCategoryId>('all');
+  const [isSearchFocused, setIsSearchFocused] = React.useState(false);
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
 
   // Responsive card width guaranteeing at least 2 cards are properly visible side-by-side on any phone screen
   const cardWidth = React.useMemo(() => {
@@ -37,6 +50,52 @@ export default function HomeScreen() {
   React.useEffect(() => {
     setPlaylist([...aartis, ...mantras]);
   }, [aartis, mantras, setPlaylist]);
+
+  const categories = React.useMemo(
+    () => getAvailableCategories(aartis, mantras),
+    [aartis, mantras]
+  );
+
+  const filteredAartis = React.useMemo(
+    () => filterCatalogItems(aartis, 'aarti', selectedCategory, searchQuery),
+    [aartis, selectedCategory, searchQuery]
+  );
+
+  const filteredMantras = React.useMemo(
+    () => filterCatalogItems(mantras, 'mantra', selectedCategory, searchQuery),
+    [mantras, selectedCategory, searchQuery]
+  );
+
+  const hasActiveFilter = selectedCategory !== 'all' || searchQuery.trim().length > 0;
+  const totalMatches = filteredAartis.length + filteredMantras.length;
+
+  const handleRefresh = React.useCallback(async () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    setIsRefreshing(true);
+    try {
+      await fetchCatalog(true);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [fetchCatalog]);
+
+  const handleSelectCategory = (categoryId: HomeCategoryId) => {
+    try {
+      Haptics.selectionAsync();
+    } catch {}
+    setSelectedCategory(categoryId);
+  };
+
+  const handleClearFilters = () => {
+    try {
+      Haptics.selectionAsync();
+    } catch {}
+    setSearchQuery('');
+    setSelectedCategory('all');
+    Keyboard.dismiss();
+  };
 
   const handleDeityPress = (item: DeityCardItem) => {
     try {
@@ -302,11 +361,21 @@ export default function HomeScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor="#FFD700"
+            colors={['#FFD700', '#FF7F50']}
+            progressBackgroundColor="#1E1E1E"
+          />
+        }
         className="flex-1 px-4 py-5"
         contentContainerStyle={{ paddingBottom: currentTrack ? 100 : 36 }}
       >
         {/* Hero Header */}
-        <View className="mb-6">
+        <View className="mb-4">
           <View className="flex-row items-center justify-between mb-1.5">
             <View className="flex-row items-center">
               <View
@@ -340,67 +409,193 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* Sacred Aarti Sangrah & Deity Darshan Slider Section */}
-        <View className="mb-6">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <View className="flex-row items-center">
-              <Text className="text-xl mr-2">🛕</Text>
-              <Text className="text-xl font-bold text-white tracking-wide">
-                सम्पूर्ण आरती संग्रह व बोल
-              </Text>
-            </View>
-            <View
-              style={{
-                backgroundColor: 'rgba(255, 127, 80, 0.15)',
-                borderColor: 'rgba(255, 127, 80, 0.3)',
-              }}
-              className="px-2.5 py-0.5 rounded-full border"
-            >
-              <Text className="text-[#FF7F50] text-[10px] font-bold">READ & SING</Text>
-            </View>
-          </View>
-          <View className="flex-row items-center justify-between mb-3.5">
-            <Text className="text-neutral-400 text-xs flex-1 mr-2 leading-relaxed">
-              आरती के पावन बोल पढ़ें, स्वयं गाएं या ऑडियो सुनें
-            </Text>
-            <Text className="text-neutral-400 text-xs font-medium">
-              Swipe to explore →
-            </Text>
+        {/* Search Bar & Category Filter Chips */}
+        <View className="mb-5">
+          <View
+            style={{
+              borderColor:
+                isSearchFocused || searchQuery.trim().length > 0 ? '#FFD700' : '#2A2A2A',
+              borderWidth: 1.2,
+            }}
+            className="flex-row items-center bg-[#1E1E1E] rounded-2xl px-3.5 py-2.5 mb-3"
+          >
+            <Ionicons
+              name="search"
+              size={18}
+              color={isSearchFocused || searchQuery.trim().length > 0 ? '#FFD700' : '#737373'}
+            />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              placeholder="आरती, मंत्र, चालीसा या देवता खोजें..."
+              placeholderTextColor="#737373"
+              returnKeyType="search"
+              autoCorrect={false}
+              autoCapitalize="none"
+              className="flex-1 text-white text-sm ml-2.5 py-0.5"
+              accessibilityLabel="Search aartis, mantras, and deities"
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setSearchQuery('')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="Clear search"
+              >
+                <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+            )}
           </View>
 
-          <FlatList
-            data={aartis}
-            renderItem={renderDeityCard}
-            keyExtractor={(item) => item.id}
+          <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16 }}
-          />
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ gap: 8, paddingRight: 8 }}
+          >
+            {categories.map((category) => {
+              const isActive = selectedCategory === category.id;
+              return (
+                <TouchableOpacity
+                  key={category.id}
+                  activeOpacity={0.85}
+                  onPress={() => handleSelectCategory(category.id)}
+                  style={{
+                    backgroundColor: isActive ? 'rgba(255, 127, 80, 0.22)' : '#1E1E1E',
+                    borderColor: isActive ? '#FF7F50' : '#2A2A2A',
+                    borderWidth: 1,
+                  }}
+                  className="px-3.5 py-1.5 rounded-full flex-row items-center"
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                >
+                  <Text
+                    className={
+                      isActive
+                        ? 'text-[#FFD700] text-xs font-bold'
+                        : 'text-neutral-300 text-xs font-medium'
+                    }
+                  >
+                    {category.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+
+          {error ? (
+            <View className="mt-3 flex-row items-center justify-between px-3 py-2 rounded-xl bg-amber-950/40 border border-amber-800/40">
+              <Text className="text-amber-300 text-[11px] flex-1 mr-2" numberOfLines={1}>
+                ऑनलाइन अपडेट नहीं हो सका — ऑफलाइन सूची दिख रही है
+              </Text>
+              <TouchableOpacity onPress={handleRefresh}>
+                <Text className="text-[#FFD700] text-[11px] font-bold">पुनः प्रयास</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {hasActiveFilter && totalMatches > 0 ? (
+            <View className="mt-3 flex-row items-center justify-between">
+              <Text className="text-neutral-400 text-xs">
+                {`${totalMatches} परिणाम मिले`}
+              </Text>
+              <TouchableOpacity onPress={handleClearFilters}>
+                <Text className="text-[#FF7F50] text-xs font-semibold">फ़िल्टर हटाएँ</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </View>
+
+        {/* Sacred Aarti Sangrah & Deity Darshan Slider Section */}
+        {filteredAartis.length > 0 && (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-1.5">
+              <View className="flex-row items-center">
+                <Text className="text-xl mr-2">🛕</Text>
+                <Text className="text-xl font-bold text-white tracking-wide">
+                  सम्पूर्ण आरती संग्रह व बोल
+                </Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: 'rgba(255, 127, 80, 0.15)',
+                  borderColor: 'rgba(255, 127, 80, 0.3)',
+                }}
+                className="px-2.5 py-0.5 rounded-full border"
+              >
+                <Text className="text-[#FF7F50] text-[10px] font-bold">READ & SING</Text>
+              </View>
+            </View>
+            <View className="flex-row items-center justify-between mb-3.5">
+              <Text className="text-neutral-400 text-xs flex-1 mr-2 leading-relaxed">
+                आरती के पावन बोल पढ़ें, स्वयं गाएं या ऑडियो सुनें
+              </Text>
+              <Text className="text-neutral-400 text-xs font-medium">
+                Swipe to explore →
+              </Text>
+            </View>
+
+            <FlatList
+              data={filteredAartis}
+              renderItem={renderDeityCard}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingRight: 16 }}
+            />
+          </View>
+        )}
 
         {/* Daily Mantras Horizontal FlatList Section */}
-        <View className="mb-6">
-          <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center">
-              <Text className="text-xl mr-2">🎵</Text>
-              <Text className="text-xl font-bold text-white tracking-wide">
-                Daily Mantras
+        {filteredMantras.length > 0 && (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center">
+                <Text className="text-xl mr-2">🎵</Text>
+                <Text className="text-xl font-bold text-white tracking-wide">
+                  Daily Mantras
+                </Text>
+              </View>
+              <Text className="text-neutral-400 text-xs font-medium">
+                Swipe to explore →
               </Text>
             </View>
-            <Text className="text-neutral-400 text-xs font-medium">
-              Swipe to explore →
-            </Text>
-          </View>
 
-          <FlatList
-            data={mantras}
-            renderItem={renderMantraCard}
-            keyExtractor={(item) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16 }}
-          />
-        </View>
+            <FlatList
+              data={filteredMantras}
+              renderItem={renderMantraCard}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingRight: 16 }}
+            />
+          </View>
+        )}
+
+        {/* Empty State when Search / Category returns no results */}
+        {totalMatches === 0 && (
+          <View className="rounded-2xl bg-[#1E1E1E] border border-neutral-800 p-6 mb-6 items-center">
+            <Text className="text-2xl mb-2">ॐ</Text>
+            <Text className="text-white font-bold text-base text-center">
+              कोई आरती या मंत्र नहीं मिला
+            </Text>
+            <Text className="text-neutral-400 text-xs text-center mt-1 mb-4">
+              कृपया दूसरा नाम खोजें या सभी श्रेणी चुनें
+            </Text>
+            <TouchableOpacity
+              onPress={handleClearFilters}
+              style={{
+                backgroundColor: 'rgba(255, 215, 0, 0.14)',
+                borderColor: 'rgba(255, 215, 0, 0.45)',
+                borderWidth: 1,
+              }}
+              className="px-4 py-2 rounded-full"
+            >
+              <Text className="text-[#FFD700] text-xs font-bold">सभी देखें</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Today's Sacred Inspiration Card */}
         <View

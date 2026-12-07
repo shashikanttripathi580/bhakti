@@ -38,7 +38,8 @@ export interface CatalogStore {
   source: 'local' | 'remote';
   isLoading: boolean;
   error: string | null;
-  fetchCatalog: () => Promise<void>;
+  lastSyncedAt: number | null;
+  fetchCatalog: (forceRefresh?: boolean) => Promise<void>;
 }
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -84,8 +85,9 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
   source: 'local',
   isLoading: false,
   error: null,
+  lastSyncedAt: null,
 
-  fetchCatalog: async () => {
+  fetchCatalog: async (forceRefresh = false) => {
     if (!CATALOG_URL || get().isLoading) {
       return;
     }
@@ -95,7 +97,14 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      const response = await fetch(CATALOG_URL, { signal: controller.signal });
+      const requestUrl = forceRefresh
+        ? `${CATALOG_URL}${CATALOG_URL.includes('?') ? '&' : '?'}t=${Date.now()}`
+        : CATALOG_URL;
+      const response = await fetch(requestUrl, {
+        signal: controller.signal,
+        cache: forceRefresh ? 'no-store' : 'default',
+        headers: forceRefresh ? { 'Cache-Control': 'no-cache' } : undefined,
+      });
       if (!response.ok) {
         throw new Error(`Catalog fetch failed (${response.status})`);
       }
@@ -116,6 +125,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
         source: 'remote',
         isLoading: false,
         error: null,
+        lastSyncedAt: Date.now(),
       });
     } catch (err) {
       set({
