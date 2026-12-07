@@ -56,7 +56,7 @@ export const DEFAULT_MANTRAS: Track[] = [
     title: 'ॐ नमः शिवाय',
     type: 'पंचाक्षरी शिव मंत्र',
     url: 'https://bhakti-media-ekq.pages.dev/audio/om_namah_shivaya.mp3',
-    thumbnailUrl: 'https://bhakti-media-ekq.pages.dev/images/mantras/om_namah_shivaya.jpg',
+    thumbnailUrl: 'https://bhakti-media-ekq.pages.dev/images/mantras/om_namah_shivaya_v2.jpg',
     lyrics: [
       '॥ श्री शिव पंचाक्षरी मंत्र ॥',
       'ॐ नमः शिवाय॥',
