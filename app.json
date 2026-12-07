@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "com.shashikanttripathi.bhakti",
+      "scheme": "com.shashikanttripathi.bhakti",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
