@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Switch, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, Switch, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '@/components/common/Header';
-import { OmSpinner } from '@/components/common/OmLoader';
 import { SocialLinksRow } from '@/components/common/SocialLinksRow';
 import { useAudioStore } from '@/store/useAudioStore';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
@@ -14,50 +13,6 @@ export default function SettingsScreen() {
   const [backgroundAudioEnabled, setBackgroundAudioEnabled] = useState<boolean>(true);
   const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(true);
   const [highQualityAudio, setHighQualityAudio] = useState<boolean>(true);
-  const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
-
-  const handleCheckForUpdates = async () => {
-    if (__DEV__ || !Updates.isEnabled) {
-      Alert.alert(
-        'OTA Updates',
-        'Automatic OTA updates run in the installed APK release build. Development mode loads directly from Metro.'
-      );
-      return;
-    }
-
-    setCheckingUpdate(true);
-    try {
-      const update = await Updates.checkForUpdateAsync();
-      if (!update.isAvailable) {
-        Alert.alert('Up to Date', 'You are already running the latest version of Nirakaar Bhaktimay.');
-        return;
-      }
-
-      const fetched = await Updates.fetchUpdateAsync();
-      if (fetched.isNew) {
-        Alert.alert(
-          'Update Downloaded',
-          'A new update is ready. Restart the app now to apply it?',
-          [
-            { text: 'Later', style: 'cancel' },
-            {
-              text: 'Restart Now',
-              onPress: () => {
-                void Updates.reloadAsync();
-              },
-            },
-          ]
-        );
-      }
-    } catch (error) {
-      Alert.alert(
-        'Update Check Failed',
-        error instanceof Error ? error.message : 'Unable to reach update server.'
-      );
-    } finally {
-      setCheckingUpdate(false);
-    }
-  };
 
   const handleToggleHaptics = (val: boolean) => {
     setHapticsEnabled(val);
@@ -270,36 +225,35 @@ export default function SettingsScreen() {
           <SocialLinksRow variant="cards" />
         </View>
 
-        {/* App Updates (OTA) */}
+        {/* App Updates (Automatic OTA) */}
         <View className="mb-6">
           <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
-            App Updates (OTA)
+            App Updates
           </Text>
 
           <View className="bg-[#1E1E1E] rounded-xl border border-neutral-800 p-4">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-neutral-400 text-xs">Auto-Updates</Text>
+              <View className="flex-row items-center">
+                <View className="w-2 h-2 rounded-full bg-emerald-400 mr-1.5" />
+                <Text className="text-emerald-400 font-semibold text-xs">Active</Text>
+              </View>
+            </View>
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-neutral-400 text-xs">Channel</Text>
               <Text className="text-neutral-200 font-mono text-xs">
                 {Updates.channel ?? (__DEV__ ? 'development' : 'production')}
               </Text>
             </View>
-            <View className="flex-row items-center justify-between mb-3">
+            <View className="flex-row items-center justify-between mb-2.5">
               <Text className="text-neutral-400 text-xs">Runtime Version</Text>
               <Text className="text-neutral-200 font-mono text-xs">
                 {Updates.runtimeVersion ?? '1.0.0'}
               </Text>
             </View>
-            <TouchableOpacity
-              onPress={() => void handleCheckForUpdates()}
-              disabled={checkingUpdate}
-              className="bg-[#FF7F50] py-2.5 px-4 rounded-lg items-center flex-row justify-center"
-            >
-              {checkingUpdate ? (
-                <OmSpinner size={22} />
-              ) : (
-                <Text className="text-white font-semibold text-xs">Check for OTA Updates</Text>
-              )}
-            </TouchableOpacity>
+            <Text className="text-neutral-400 text-[11px] leading-relaxed">
+              Updates download and apply automatically in the background whenever a new version is published.
+            </Text>
           </View>
         </View>
 
