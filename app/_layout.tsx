@@ -131,6 +131,13 @@ export default function RootLayout() {
                 animation: 'slide_from_right',
               }}
             />
+            <Stack.Screen
+              name="oauthredirect"
+              options={{
+                headerShown: false,
+                animation: 'none',
+              }}
+            />
           </Stack>
           <OmLaunchLoader />
           <WelcomeAuthModal />

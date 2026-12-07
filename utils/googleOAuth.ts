@@ -1,11 +1,37 @@
 /**
  * Self-contained Google OAuth 2.0 + RFC 7636 PKCE (S256) helpers.
- * Pure TypeScript so Google Sign-In never depends on ExpoCrypto native bindings.
+ * Pure TypeScript so Google Sign-In never depends on ExpoCrypto native bindings,
+ * plus shared pending-session coordination between WebBrowser and /oauthredirect.
  */
+import { useUserStore } from '@/store/useUserStore';
 
 const VERIFIER_CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 const STATE_CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+export const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
+export const GOOGLE_USERINFO_ENDPOINT = 'https://openidconnect.googleapis.com/v1/userinfo';
+
+export interface PendingGoogleAuthSession {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+  codeVerifier: string;
+  createdAt: number;
+  completed?: boolean;
+}
+
+let pendingSession: PendingGoogleAuthSession | null = null;
+let activeCompletionPromise: Promise<{ status: 'success' | 'cancelled' | 'ignored'; error?: string }> | null =
+  null;
+
+export function setPendingGoogleAuthSession(session: PendingGoogleAuthSession | null): void {
+  pendingSession = session;
+}
+
+export function getPendingGoogleAuthSession(): PendingGoogleAuthSession | null {
+  return pendingSession;
+}
 
 const SHA256_K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -235,4 +261,125 @@ export function parseOAuthCallbackParams(callbackUrl: string): Record<string, st
   consumePairBlock(hashPart);
 
   return result;
+}
+
+/**
+ * Completes an in-flight Google OAuth callback from either WebBrowser or an Android deep link.
+ * Deduplicated so multiple listeners never exchange the same one-time auth code twice.
+ */
+export async function completeGoogleAuthFromParams(
+  callbackParams: Record<string, string>
+): Promise<{ status: 'success' | 'cancelled' | 'ignored'; error?: string }> {
+  const session = pendingSession;
+  if (!session || session.completed) {
+    return activeCompletionPromise ?? { status: 'ignored' };
+  }
+
+  if (
+    !callbackParams.code &&
+    !callbackParams.access_token &&
+    !callbackParams.error
+  ) {
+    return { status: 'ignored' };
+  }
+
+  if (activeCompletionPromise) {
+    return activeCompletionPromise;
+  }
+
+  activeCompletionPromise = (async () => {
+    try {
+      if (callbackParams.error) {
+        session.completed = true;
+        return {
+          status: 'cancelled' as const,
+          error: callbackParams.error_description || callbackParams.error,
+        };
+      }
+
+      if (callbackParams.state && callbackParams.state !== session.state) {
+        session.completed = true;
+        return {
+          status: 'cancelled' as const,
+          error: 'Security verification mismatch. Please try again.',
+        };
+      }
+
+      let accessToken = callbackParams.access_token;
+      if (!accessToken && callbackParams.code) {
+        const bodyParams = new URLSearchParams({
+          client_id: session.clientId,
+          code: callbackParams.code,
+          code_verifier: session.codeVerifier,
+          grant_type: 'authorization_code',
+          redirect_uri: session.redirectUri,
+        });
+
+        const tokenRes = await fetch(GOOGLE_TOKEN_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: bodyParams.toString(),
+        });
+
+        const tokenJson = (await tokenRes.json()) as {
+          access_token?: string;
+          error?: string;
+          error_description?: string;
+        };
+
+        if (!tokenRes.ok || !tokenJson.access_token) {
+          throw new Error(
+            tokenJson.error_description ||
+              tokenJson.error ||
+              `Token exchange failed (${tokenRes.status})`
+          );
+        }
+
+        accessToken = tokenJson.access_token;
+      }
+
+      if (!accessToken) {
+        return {
+          status: 'cancelled' as const,
+          error: 'टोकन प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।',
+        };
+      }
+
+      const userRes = await fetch(GOOGLE_USERINFO_ENDPOINT, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+      if (!userRes.ok) {
+        throw new Error(`Profile request failed (${userRes.status})`);
+      }
+
+      const profile = (await userRes.json()) as {
+        name?: string;
+        email?: string;
+        picture?: string;
+      };
+
+      session.completed = true;
+      useUserStore.getState().signInWithGoogleUser({
+        name: profile.name || profile.email || 'Bhakt',
+        email: profile.email,
+        photoUrl: profile.picture,
+      });
+
+      return { status: 'success' as const };
+    } catch (err) {
+      session.completed = true;
+      return {
+        status: 'cancelled' as const,
+        error: err instanceof Error ? err.message : 'Google Sign-In failed',
+      };
+    } finally {
+      pendingSession = null;
+      activeCompletionPromise = null;
+    }
+  })();
+
+  return activeCompletionPromise;
 }
