@@ -35,42 +35,49 @@ import { Ionicons } from '@expo/vector-icons';
 
 const DAILY_DEITY_BY_WEEKDAY: Record<
   number,
-  { label: string; deityId: string; imageUrl: string }
+  { label: string; deityId: string; deityTitle: string; imageUrl: string }
 > = {
   0: {
     label: 'शुभ रविवार',
     deityId: 'deity_rama',
-    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/rama.jpg',
+    deityTitle: 'भगवान सूर्य देव',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/surya.jpg',
   },
   1: {
     label: 'शुभ सोमवार',
     deityId: 'deity_shiva',
+    deityTitle: 'देवाधिदेव महादेव',
     imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/shiva.jpg',
   },
   2: {
     label: 'शुभ मंगलवार',
     deityId: 'deity_hanuman',
+    deityTitle: 'संकटमोचन हनुमान जी',
     imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/hanuman.jpg',
   },
   3: {
     label: 'शुभ बुधवार',
     deityId: 'deity_ganesha',
+    deityTitle: 'भगवान श्री गणेश',
     imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/ganesha.jpg',
   },
   4: {
     label: 'शुभ गुरुवार',
     deityId: 'deity_krishna',
-    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/krishna.jpg',
+    deityTitle: 'भगवान श्री हरि विष्णु',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/vishnu.jpg',
   },
   5: {
     label: 'शुभ शुक्रवार',
     deityId: 'deity_durga',
+    deityTitle: 'माँ दुर्गा',
     imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/durga.jpg',
   },
   6: {
     label: 'शुभ शनिवार',
     deityId: 'deity_hanuman',
-    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/hanuman.jpg',
+    deityTitle: 'भगवान शनि देव',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/shani.jpg',
   },
 };
 
@@ -550,14 +557,10 @@ export default function HomeScreen() {
               }}
               className="items-center justify-center overflow-hidden"
               accessibilityRole={todayDeityItem ? 'button' : 'image'}
-              accessibilityLabel={`Today's Darshan: ${todayDeityItem?.deityName ?? todayHindiGreeting}`}
+              accessibilityLabel={`Today's Darshan: ${todayDeityConfig.deityTitle}`}
             >
               <Image
-                source={
-                  todayDeityItem?.imageSource || {
-                    uri: todayDeityItem?.thumbnailUrl || todayDeityConfig.imageUrl,
-                  }
-                }
+                source={{ uri: todayDeityConfig.imageUrl }}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="cover"
               />
