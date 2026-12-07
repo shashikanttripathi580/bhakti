@@ -120,7 +120,7 @@ export function useAudioController() {
         const state = useAudioStore.getState();
         if (!state.isPlaying) return;
 
-        positionRef.current += 500;
+        positionRef.current += 250;
         if (positionRef.current >= trackDurationMillis) {
           positionRef.current = 0;
           updateProgress(0, trackDurationMillis);
@@ -135,7 +135,7 @@ export function useAudioController() {
         } else {
           updateProgress(positionRef.current, trackDurationMillis);
         }
-      }, 500);
+      }, 250);
     },
     [setIsPlaying, updateProgress]
   );
@@ -188,7 +188,7 @@ export function useAudioController() {
                 }
               }
             }
-          }, 500);
+          }, 250);
 
           return;
         } catch {
