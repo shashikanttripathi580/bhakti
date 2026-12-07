@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export interface DiyaLampProps {
   size?: 'sm' | 'md' | 'lg';
@@ -23,6 +24,7 @@ export const DiyaLamp: React.FC<DiyaLampProps> = ({
   showLabel = true,
   onToggle,
 }) => {
+  const theme = useAppTheme();
   const [isLit, setIsLit] = useState<boolean>(true);
 
   // Animation values for realistic organic flame flicker
@@ -148,8 +150,13 @@ export const DiyaLamp: React.FC<DiyaLampProps> = ({
       onPress={toggleDiya}
       accessibilityRole="button"
       accessibilityLabel={isLit ? 'Deepam is lit. Tap to extinguish.' : 'Deepam is unlit. Tap to light.'}
-      className="items-center justify-center p-4 rounded-2xl bg-[#1E1E1E] border border-neutral-800 active:bg-neutral-800"
-      style={{ elevation: 3 }}
+      className="items-center justify-center p-4 rounded-2xl"
+      style={{
+        elevation: 3,
+        backgroundColor: theme.surface,
+        borderColor: theme.border,
+        borderWidth: 1,
+      }}
     >
       {/* Diya Visual Canvas */}
       <View
@@ -304,11 +311,11 @@ export const DiyaLamp: React.FC<DiyaLampProps> = ({
                 elevation: isLit ? 2 : 0,
               }}
             />
-            <Text className="text-xs font-bold text-white tracking-wide">
+            <Text style={{ color: theme.textPrimary }} className="text-xs font-bold tracking-wide">
               {isLit ? 'दीप प्रज्वलित' : 'दीप जलाएं'}
             </Text>
           </View>
-          <Text className="text-[10px] text-neutral-400 mt-0.5 font-serif italic">
+          <Text style={{ color: theme.textMuted }} className="text-[10px] mt-0.5 font-serif italic">
             {isLit ? 'तमसो मा ज्योतिर्गमय' : 'Tap to light the sacred flame'}
           </Text>
         </View>

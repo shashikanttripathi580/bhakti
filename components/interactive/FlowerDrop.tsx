@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useFlowerStore } from '@/store/useFlowerStore';
+import { useAppTheme } from '@/store/useThemeStore';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -199,6 +200,7 @@ export const FlowerOfferingButton: React.FC<FlowerOfferingButtonProps> = ({
   style,
 }) => {
   const { offerCount, triggerFlowerShower } = useFlowerStore();
+  const theme = useAppTheme();
   const buttonScale = useSharedValue<number>(1);
   const flowerRotate = useSharedValue<number>(0);
 
@@ -243,11 +245,11 @@ export const FlowerOfferingButton: React.FC<FlowerOfferingButtonProps> = ({
             elevation: 4,
             borderColor: offerCount > 0 ? '#E11D48' : 'rgba(244, 63, 94, 0.35)',
             borderWidth: 1.5,
-            backgroundColor: '#1E1E1E',
+            backgroundColor: theme.surface,
           },
           style,
         ]}
-        className="w-full rounded-2xl p-3 flex-row items-center justify-between active:bg-neutral-800"
+        className="w-full rounded-2xl p-3 flex-row items-center justify-between"
       >
         <View className="flex-row items-center flex-1 mr-3">
           {/* Flower Visual Thumbnail */}
@@ -261,7 +263,7 @@ export const FlowerOfferingButton: React.FC<FlowerOfferingButtonProps> = ({
 
           <View className="flex-1">
             <View className="flex-row items-center">
-              <Text className="text-white font-bold text-sm tracking-wide">
+              <Text style={{ color: theme.textPrimary }} className="font-bold text-sm tracking-wide">
                 पुष्पांजलि (Flower Offering)
               </Text>
               {offerCount > 0 && (
@@ -339,6 +341,7 @@ export const FlowerOfferingButton: React.FC<FlowerOfferingButtonProps> = ({
 // 5. Altar Card for Home Screen
 export const FlowerDrop: React.FC = () => {
   const { offerCount, triggerFlowerShower } = useFlowerStore();
+  const theme = useAppTheme();
   const buttonScale = useSharedValue<number>(1);
   const marigoldRotate = useSharedValue<number>(0);
 
@@ -374,8 +377,13 @@ export const FlowerDrop: React.FC = () => {
     <View className="relative w-full items-center my-1">
       {/* Devotional Altar Offering Card */}
       <View
-        style={{ elevation: 3 }}
-        className="w-full bg-[#1E1E1E] border border-neutral-800 rounded-2xl p-4 items-center"
+        style={{
+          elevation: 3,
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
+          borderWidth: 1,
+        }}
+        className="w-full rounded-2xl p-4 items-center"
       >
         <View className="flex-row items-center justify-between w-full mb-3">
           <View className="flex-row items-center">
@@ -389,12 +397,19 @@ export const FlowerDrop: React.FC = () => {
                 elevation: 2,
               }}
             />
-            <Text className="text-[#FFD700] font-bold text-xs tracking-wider uppercase">
+            <Text style={{ color: theme.gold }} className="font-bold text-xs tracking-wider uppercase">
               पुष्पांजलि सेवा (Floral Offering)
             </Text>
           </View>
-          <View className="bg-neutral-900 px-3 py-1 rounded-full border border-neutral-800">
-            <Text className="text-neutral-300 text-xs font-mono">
+          <View
+            style={{
+              backgroundColor: theme.surfaceSubtle,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="px-3 py-1 rounded-full"
+          >
+            <Text style={{ color: theme.textSecondary }} className="text-xs font-mono">
               अर्पित:{' '}
               <Text className="text-[#F43F5E] font-bold">
                 {offerCount} बार 🌸
@@ -412,7 +427,7 @@ export const FlowerDrop: React.FC = () => {
               style={{ width: 56, height: 56 }}
               resizeMode="contain"
             />
-            <Text className="text-neutral-400 text-[11px] font-medium mt-1">गेंदा</Text>
+            <Text style={{ color: theme.textMuted }} className="text-[11px] font-medium mt-1">गेंदा</Text>
           </Animated.View>
 
           {/* Lotus Blossom */}
@@ -422,7 +437,7 @@ export const FlowerDrop: React.FC = () => {
               style={{ width: 60, height: 60 }}
               resizeMode="contain"
             />
-            <Text className="text-neutral-400 text-[11px] font-medium mt-1">कमल</Text>
+            <Text style={{ color: theme.textMuted }} className="text-[11px] font-medium mt-1">कमल</Text>
           </View>
 
           {/* Rose Petal */}
@@ -432,11 +447,11 @@ export const FlowerDrop: React.FC = () => {
               style={{ width: 52, height: 52 }}
               resizeMode="contain"
             />
-            <Text className="text-neutral-400 text-[11px] font-medium mt-1">गुलाब</Text>
+            <Text style={{ color: theme.textMuted }} className="text-[11px] font-medium mt-1">गुलाब</Text>
           </View>
         </View>
 
-        <Text className="text-neutral-400 text-xs text-center my-3 leading-relaxed">
+        <Text style={{ color: theme.textMuted }} className="text-xs text-center my-3 leading-relaxed">
           भगवन के चरणों में ताज़े गेंदा, कमल एवं गुलाब के पुष्प अर्पित कर पुण्य लाभ प्राप्त करें।
         </Text>
 

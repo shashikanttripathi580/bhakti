@@ -10,12 +10,14 @@ import {
   RefreshControl,
   Keyboard,
   useWindowDimensions,
+  useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAudioStore, Track } from '@/store/useAudioStore';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useUserStore } from '@/store/useUserStore';
+import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
@@ -33,6 +35,9 @@ export default function HomeScreen() {
     useAudioStore();
   const { aartis, mantras, stutis, error, fetchCatalog } = useCatalogStore();
   const user = useUserStore((state) => state.user);
+  const theme = useAppTheme();
+  const toggleLightDark = useThemeStore((state) => state.toggleLightDark);
+  const systemScheme = useColorScheme();
   const { width: windowWidth } = useWindowDimensions();
 
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -131,6 +136,13 @@ export default function HomeScreen() {
     }
   };
 
+  const handleQuickToggleTheme = () => {
+    try {
+      Haptics.selectionAsync();
+    } catch {}
+    toggleLightDark(systemScheme);
+  };
+
   const renderDeityCard = ({ item }: { item: DeityCardItem }) => {
     const isSelected = currentTrack?.id === item.id;
 
@@ -140,20 +152,28 @@ export default function HomeScreen() {
         onPress={() => handleDeityPress(item)}
         style={{
           width: cardWidth,
+          backgroundColor: theme.surface,
           borderWidth: 1.5,
-          borderColor: isSelected ? '#FFD700' : '#2A2A2A',
+          borderColor: isSelected ? theme.goldBright : theme.border,
           elevation: isSelected ? 6 : 2,
-          shadowColor: isSelected ? '#FFD700' : '#000000',
+          shadowColor: isSelected ? theme.goldBright : theme.shadowColor,
           shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: isSelected ? 0.35 : 0.15,
+          shadowOpacity: isSelected ? 0.35 : theme.isDark ? 0.15 : 0.1,
           shadowRadius: 6,
           marginRight: 10,
         }}
-        className="p-2.5 rounded-2xl bg-[#1E1E1E]"
+        className="p-2.5 rounded-2xl"
         accessibilityLabel={`Darshan and Aarti for ${item.deityName}`}
       >
         {/* Sacred Deity Portrait */}
-        <View className="relative w-full h-36 rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800">
+        <View
+          style={{
+            backgroundColor: theme.surfaceSubtle,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="relative w-full h-36 rounded-xl overflow-hidden"
+        >
           <Image
             source={item.imageSource || (item.thumbnailUrl ? { uri: item.thumbnailUrl } : undefined)}
             className="w-full h-full"
@@ -165,7 +185,7 @@ export default function HomeScreen() {
             <View
               style={{
                 elevation: 4,
-                backgroundColor: isPlaying ? '#FF7F50' : 'rgba(30, 30, 30, 0.9)',
+                backgroundColor: isPlaying ? theme.primary : 'rgba(30, 30, 30, 0.9)',
                 borderColor: '#FFD700',
                 borderWidth: 1,
               }}
@@ -201,7 +221,7 @@ export default function HomeScreen() {
               position: 'absolute',
               top: 6,
               left: 6,
-              backgroundColor: 'rgba(18, 18, 18, 0.75)',
+              backgroundColor: theme.mediaBadgeBg,
               borderColor: 'rgba(255, 215, 0, 0.4)',
               borderWidth: 1,
             }}
@@ -213,10 +233,14 @@ export default function HomeScreen() {
 
         {/* Deity Information & Aarti Name */}
         <View className="mt-2.5">
-          <Text numberOfLines={1} className="text-white font-extrabold text-sm tracking-tight">
+          <Text
+            numberOfLines={1}
+            style={{ color: theme.textPrimary }}
+            className="font-extrabold text-sm tracking-tight"
+          >
             {item.deityName}
           </Text>
-          <Text numberOfLines={1} className="text-[#FFD700] text-xs font-semibold mt-0.5">
+          <Text numberOfLines={1} style={{ color: theme.gold }} className="text-xs font-semibold mt-0.5">
             🎵 {item.aartiTitle}
           </Text>
 
@@ -224,24 +248,31 @@ export default function HomeScreen() {
           {item.lyrics && item.lyrics.length > 0 && (
             <View
               style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                borderColor: isSelected ? 'rgba(255, 215, 0, 0.3)' : 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: theme.lyricBoxBg,
+                borderColor: isSelected ? theme.goldBorder : theme.lyricBoxBorder,
                 borderWidth: 1,
               }}
               className="px-2 py-1.5 rounded-lg my-1.5"
             >
-              <Text numberOfLines={1} className="text-[#FFD700] text-[10px] font-serif leading-tight italic">
+              <Text
+                numberOfLines={1}
+                style={{ color: theme.gold }}
+                className="text-[10px] font-serif leading-tight italic"
+              >
                 {`❝ ${item.lyrics[0]} ❞`}
               </Text>
             </View>
           )}
 
-          <Text numberOfLines={1} className="text-neutral-400 text-[10px] mb-2">
+          <Text numberOfLines={1} style={{ color: theme.textMuted }} className="text-[10px] mb-2">
             {item.tagline}
           </Text>
 
           {/* Quick Action Buttons: Read Aarti Text & Listen Audio */}
-          <View className="flex-row items-center justify-between pt-1.5 border-t border-neutral-800/80" style={{ gap: 4 }}>
+          <View
+            style={{ borderTopColor: theme.borderSubtle, borderTopWidth: 1, gap: 4 }}
+            className="flex-row items-center justify-between pt-1.5"
+          >
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={(e) => {
@@ -252,14 +283,14 @@ export default function HomeScreen() {
                 router.push({ pathname: '/aarti-reader', params: { id: item.id } });
               }}
               style={{
-                backgroundColor: 'rgba(255, 215, 0, 0.12)',
-                borderColor: 'rgba(255, 215, 0, 0.4)',
+                backgroundColor: theme.goldSoft,
+                borderColor: theme.goldBorder,
                 borderWidth: 1,
               }}
               className="flex-1 py-1.5 rounded-lg flex-row items-center justify-center"
             >
-              <Ionicons name="book-outline" size={11} color="#FFD700" style={{ marginRight: 3 }} />
-              <Text className="text-[#FFD700] text-[11px] font-bold">बोल पढ़ें</Text>
+              <Ionicons name="book-outline" size={11} color={theme.gold} style={{ marginRight: 3 }} />
+              <Text style={{ color: theme.gold }} className="text-[11px] font-bold">बोल पढ़ें</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -269,16 +300,16 @@ export default function HomeScreen() {
                 handleDeityPress(item);
               }}
               style={{
-                backgroundColor: isSelected && isPlaying ? '#FF7F50' : '#2A2A2A',
+                backgroundColor: isSelected && isPlaying ? theme.primary : theme.surfaceSubtle,
                 borderWidth: 1,
-                borderColor: isSelected && isPlaying ? '#FF9A76' : '#3A3A3A',
+                borderColor: isSelected && isPlaying ? theme.primaryBorder : theme.border,
               }}
               className="px-2.5 py-1.5 rounded-lg flex-row items-center justify-center"
             >
               <Ionicons
                 name={isSelected && isPlaying ? 'pause' : 'play'}
                 size={11}
-                color="#FFFFFF"
+                color={isSelected && isPlaying ? '#FFFFFF' : theme.textPrimary}
               />
             </TouchableOpacity>
           </View>
@@ -296,15 +327,20 @@ export default function HomeScreen() {
         onPress={() => handleTrackPress(item)}
         style={{
           width: cardWidth,
+          backgroundColor: theme.surface,
           borderWidth: 1.5,
-          borderColor: isSelected ? '#FF7F50' : '#262626',
+          borderColor: isSelected ? theme.primary : theme.border,
           elevation: isSelected ? 5 : 1,
+          shadowColor: theme.shadowColor,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: theme.isDark ? 0.2 : 0.08,
+          shadowRadius: 5,
           marginRight: 10,
         }}
-        className="p-2.5 rounded-2xl bg-[#1E1E1E]"
+        className="p-2.5 rounded-2xl"
       >
         {/* Track Image on top */}
-        <View className="relative w-full h-28 rounded-xl overflow-hidden bg-neutral-900">
+        <View style={{ backgroundColor: theme.surfaceSubtle }} className="relative w-full h-28 rounded-xl overflow-hidden">
           <Image
             source={item.imageSource || { uri: item.thumbnailUrl }}
             className="w-full h-full"
@@ -316,7 +352,7 @@ export default function HomeScreen() {
             <View
               style={{
                 elevation: 3,
-                backgroundColor: isPlaying ? '#FF7F50' : 'rgba(30, 30, 30, 0.9)',
+                backgroundColor: isPlaying ? theme.primary : 'rgba(30, 30, 30, 0.9)',
                 borderColor: isPlaying ? '#FFA500' : '#555555',
                 borderWidth: 1,
               }}
@@ -346,14 +382,18 @@ export default function HomeScreen() {
 
         {/* Title and Type below */}
         <View className="mt-2.5">
-          <Text numberOfLines={1} className="text-white font-bold text-sm tracking-tight">
+          <Text numberOfLines={1} style={{ color: theme.textPrimary }} className="font-bold text-sm tracking-tight">
             {item.title}
           </Text>
           <View className="flex-row items-center justify-between mt-1">
-            <Text numberOfLines={1} className="text-[#FF7F50] text-[10px] font-semibold uppercase tracking-wide flex-1 mr-1">
+            <Text
+              numberOfLines={1}
+              style={{ color: theme.primary }}
+              className="text-[10px] font-semibold uppercase tracking-wide flex-1 mr-1"
+            >
               {item.type}
             </Text>
-            <Text className="text-neutral-500 text-[10px] font-mono">
+            <Text style={{ color: theme.textSubtle }} className="text-[10px] font-mono">
               जाप
             </Text>
           </View>
@@ -363,7 +403,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#121212]" edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }} edges={['top']}>
       {/* Real-time Falling Flowers & Sacred Petals Shower Overlay */}
       <FlowerShowerOverlay />
 
@@ -374,9 +414,9 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor="#FFD700"
-            colors={['#FFD700', '#FF7F50']}
-            progressBackgroundColor="#1E1E1E"
+            tintColor={theme.gold}
+            colors={[theme.goldBright, theme.primary]}
+            progressBackgroundColor={theme.surface}
           />
         }
         className="flex-1 px-4 py-5"
@@ -391,31 +431,59 @@ export default function HomeScreen() {
                   width: 6,
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: '#FFD700',
+                  backgroundColor: theme.goldBright,
                   marginRight: 6,
                 }}
               />
-              <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest">
+              <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest">
                 {"ॐ Today's Darshan"}
               </Text>
             </View>
-            <View
-              style={{
-                backgroundColor: 'rgba(255, 127, 80, 0.15)',
-                borderColor: 'rgba(255, 127, 80, 0.3)',
-              }}
-              className="px-2.5 py-0.5 rounded-full border"
-            >
-              <Text className="text-[#FF7F50] text-[10px] font-bold">सनातन भक्ति</Text>
+
+            <View className="flex-row items-center" style={{ gap: 8 }}>
+              <TouchableOpacity
+                activeOpacity={0.82}
+                onPress={handleQuickToggleTheme}
+                style={{
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                }}
+                className="px-2.5 py-1 rounded-full flex-row items-center"
+                accessibilityRole="button"
+                accessibilityLabel={theme.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                <Ionicons
+                  name={theme.isDark ? 'sunny-outline' : 'moon-outline'}
+                  size={12}
+                  color={theme.gold}
+                  style={{ marginRight: 4 }}
+                />
+                <Text style={{ color: theme.textSecondary }} className="text-[10px] font-semibold">
+                  {theme.isDark ? 'Light' : 'Dark'}
+                </Text>
+              </TouchableOpacity>
+
+              <View
+                style={{
+                  backgroundColor: theme.primarySoft,
+                  borderColor: theme.primaryBorder,
+                }}
+                className="px-2.5 py-0.5 rounded-full border"
+              >
+                <Text style={{ color: theme.primary }} className="text-[10px] font-bold">
+                  सनातन भक्ति
+                </Text>
+              </View>
             </View>
           </View>
           <View className="flex-row items-center justify-between mt-0.5">
             <View className="flex-1 mr-3">
-              <Text className="text-3xl font-extrabold text-white tracking-tight leading-tight">
+              <Text style={{ color: theme.textPrimary }} className="text-3xl font-extrabold tracking-tight leading-tight">
                 Nirakaar
               </Text>
-              <Text className="text-2xl font-extrabold text-[#FFD700] tracking-wide leading-tight">
-                Bhaktimay <Text className="text-[#FF7F50]">🚩</Text>
+              <Text style={{ color: theme.gold }} className="text-2xl font-extrabold tracking-wide leading-tight">
+                Bhaktimay <Text style={{ color: theme.primary }}>🚩</Text>
               </Text>
             </View>
             <SocialLinksRow variant="compact" />
@@ -425,15 +493,16 @@ export default function HomeScreen() {
               {user.photoUrl ? (
                 <Image
                   source={{ uri: user.photoUrl }}
-                  className="w-5 h-5 rounded-full mr-2 border border-[#FFD700]"
+                  style={{ borderColor: theme.goldBright, borderWidth: 1 }}
+                  className="w-5 h-5 rounded-full mr-2"
                 />
               ) : null}
-              <Text className="text-[#FFD700] text-xs font-semibold">
+              <Text style={{ color: theme.gold }} className="text-xs font-semibold">
                 {`🙏 नमस्ते, ${user.name}`}
               </Text>
             </View>
           ) : null}
-          <Text className="text-neutral-400 text-xs mt-1.5 leading-relaxed">
+          <Text style={{ color: theme.textMuted }} className="text-xs mt-1.5 leading-relaxed">
             Begin your day with sacred vibrations, divine mantras, and auspicious peace. Tap any mantra to play.
           </Text>
         </View>
@@ -442,16 +511,17 @@ export default function HomeScreen() {
         <View className="mb-5">
           <View
             style={{
+              backgroundColor: theme.surface,
               borderColor:
-                isSearchFocused || searchQuery.trim().length > 0 ? '#FFD700' : '#2A2A2A',
+                isSearchFocused || searchQuery.trim().length > 0 ? theme.goldBright : theme.border,
               borderWidth: 1.2,
             }}
-            className="flex-row items-center bg-[#1E1E1E] rounded-2xl px-3.5 py-2.5 mb-3"
+            className="flex-row items-center rounded-2xl px-3.5 py-2.5 mb-3"
           >
             <Ionicons
               name="search"
               size={18}
-              color={isSearchFocused || searchQuery.trim().length > 0 ? '#FFD700' : '#737373'}
+              color={isSearchFocused || searchQuery.trim().length > 0 ? theme.gold : theme.textSubtle}
             />
             <TextInput
               value={searchQuery}
@@ -459,11 +529,12 @@ export default function HomeScreen() {
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               placeholder="आरती, मंत्र, चालीसा या देवता खोजें..."
-              placeholderTextColor="#737373"
+              placeholderTextColor={theme.textSubtle}
               returnKeyType="search"
               autoCorrect={false}
               autoCapitalize="none"
-              className="flex-1 text-white text-sm ml-2.5 py-0.5"
+              style={{ color: theme.textPrimary }}
+              className="flex-1 text-sm ml-2.5 py-0.5"
               accessibilityLabel="Search aartis, mantras, and deities"
             />
             {searchQuery.length > 0 && (
@@ -472,7 +543,7 @@ export default function HomeScreen() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityLabel="Clear search"
               >
-                <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                <Ionicons name="close-circle" size={18} color={theme.textMuted} />
               </TouchableOpacity>
             )}
           </View>
@@ -491,8 +562,8 @@ export default function HomeScreen() {
                   activeOpacity={0.85}
                   onPress={() => handleSelectCategory(category.id)}
                   style={{
-                    backgroundColor: isActive ? 'rgba(255, 127, 80, 0.22)' : '#1E1E1E',
-                    borderColor: isActive ? '#FF7F50' : '#2A2A2A',
+                    backgroundColor: isActive ? theme.chipActiveBg : theme.chipBg,
+                    borderColor: isActive ? theme.primary : theme.border,
                     borderWidth: 1,
                   }}
                   className="px-3.5 py-1.5 rounded-full flex-row items-center"
@@ -500,11 +571,11 @@ export default function HomeScreen() {
                   accessibilityState={{ selected: isActive }}
                 >
                   <Text
-                    className={
-                      isActive
-                        ? 'text-[#FFD700] text-xs font-bold'
-                        : 'text-neutral-300 text-xs font-medium'
-                    }
+                    style={{
+                      color: isActive ? theme.gold : theme.textSecondary,
+                      fontWeight: isActive ? '700' : '500',
+                    }}
+                    className="text-xs"
                   >
                     {category.label}
                   </Text>
@@ -514,23 +585,30 @@ export default function HomeScreen() {
           </ScrollView>
 
           {error ? (
-            <View className="mt-3 flex-row items-center justify-between px-3 py-2 rounded-xl bg-amber-950/40 border border-amber-800/40">
-              <Text className="text-amber-300 text-[11px] flex-1 mr-2" numberOfLines={1}>
+            <View
+              style={{
+                backgroundColor: theme.warningBg,
+                borderColor: theme.warningBorder,
+                borderWidth: 1,
+              }}
+              className="mt-3 flex-row items-center justify-between px-3 py-2 rounded-xl"
+            >
+              <Text style={{ color: theme.warningText }} className="text-[11px] flex-1 mr-2" numberOfLines={1}>
                 ऑनलाइन अपडेट नहीं हो सका — ऑफलाइन सूची दिख रही है
               </Text>
               <TouchableOpacity onPress={handleRefresh}>
-                <Text className="text-[#FFD700] text-[11px] font-bold">पुनः प्रयास</Text>
+                <Text style={{ color: theme.gold }} className="text-[11px] font-bold">पुनः प्रयास</Text>
               </TouchableOpacity>
             </View>
           ) : null}
 
           {hasActiveFilter && totalMatches > 0 ? (
             <View className="mt-3 flex-row items-center justify-between">
-              <Text className="text-neutral-400 text-xs">
+              <Text style={{ color: theme.textMuted }} className="text-xs">
                 {`${totalMatches} परिणाम मिले`}
               </Text>
               <TouchableOpacity onPress={handleClearFilters}>
-                <Text className="text-[#FF7F50] text-xs font-semibold">फ़िल्टर हटाएँ</Text>
+                <Text style={{ color: theme.primary }} className="text-xs font-semibold">फ़िल्टर हटाएँ</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -542,25 +620,25 @@ export default function HomeScreen() {
             <View className="flex-row items-center justify-between mb-1.5">
               <View className="flex-row items-center">
                 <Text className="text-xl mr-2">🛕</Text>
-                <Text className="text-xl font-bold text-white tracking-wide">
+                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
                   सम्पूर्ण आरती संग्रह व बोल
                 </Text>
               </View>
               <View
                 style={{
-                  backgroundColor: 'rgba(255, 127, 80, 0.15)',
-                  borderColor: 'rgba(255, 127, 80, 0.3)',
+                  backgroundColor: theme.primarySoft,
+                  borderColor: theme.primaryBorder,
                 }}
                 className="px-2.5 py-0.5 rounded-full border"
               >
-                <Text className="text-[#FF7F50] text-[10px] font-bold">READ & SING</Text>
+                <Text style={{ color: theme.primary }} className="text-[10px] font-bold">READ & SING</Text>
               </View>
             </View>
             <View className="flex-row items-center justify-between mb-3.5">
-              <Text className="text-neutral-400 text-xs flex-1 mr-2 leading-relaxed">
+              <Text style={{ color: theme.textMuted }} className="text-xs flex-1 mr-2 leading-relaxed">
                 आरती के पावन बोल पढ़ें, स्वयं गाएं या ऑडियो सुनें
               </Text>
-              <Text className="text-neutral-400 text-xs font-medium">
+              <Text style={{ color: theme.textMuted }} className="text-xs font-medium">
                 Swipe to explore →
               </Text>
             </View>
@@ -582,25 +660,25 @@ export default function HomeScreen() {
             <View className="flex-row items-center justify-between mb-1.5">
               <View className="flex-row items-center">
                 <Text className="text-xl mr-2">🪷</Text>
-                <Text className="text-xl font-bold text-white tracking-wide">
+                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
                   पावन स्तुति व श्लोक
                 </Text>
               </View>
               <View
                 style={{
-                  backgroundColor: 'rgba(255, 215, 0, 0.14)',
-                  borderColor: 'rgba(255, 215, 0, 0.35)',
+                  backgroundColor: theme.goldSoft,
+                  borderColor: theme.goldBorder,
                 }}
                 className="px-2.5 py-0.5 rounded-full border"
               >
-                <Text className="text-[#FFD700] text-[10px] font-bold">SHLOKA & STUTI</Text>
+                <Text style={{ color: theme.gold }} className="text-[10px] font-bold">SHLOKA & STUTI</Text>
               </View>
             </View>
             <View className="flex-row items-center justify-between mb-3.5">
-              <Text className="text-neutral-400 text-xs flex-1 mr-2 leading-relaxed">
+              <Text style={{ color: theme.textMuted }} className="text-xs flex-1 mr-2 leading-relaxed">
                 दिव्य वंदना, ध्यान श्लोक एवं अर्थ सहित स्तुति पाठ
               </Text>
-              <Text className="text-neutral-400 text-xs font-medium">
+              <Text style={{ color: theme.textMuted }} className="text-xs font-medium">
                 Swipe to explore →
               </Text>
             </View>
@@ -622,11 +700,11 @@ export default function HomeScreen() {
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center">
                 <Text className="text-xl mr-2">🎵</Text>
-                <Text className="text-xl font-bold text-white tracking-wide">
+                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
                   Daily Mantras
                 </Text>
               </View>
-              <Text className="text-neutral-400 text-xs font-medium">
+              <Text style={{ color: theme.textMuted }} className="text-xs font-medium">
                 Swipe to explore →
               </Text>
             </View>
@@ -644,32 +722,44 @@ export default function HomeScreen() {
 
         {/* Empty State when Search / Category returns no results */}
         {totalMatches === 0 && (
-          <View className="rounded-2xl bg-[#1E1E1E] border border-neutral-800 p-6 mb-6 items-center">
-            <Text className="text-2xl mb-2">ॐ</Text>
-            <Text className="text-white font-bold text-base text-center">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="rounded-2xl p-6 mb-6 items-center"
+          >
+            <Text style={{ color: theme.gold }} className="text-2xl mb-2">ॐ</Text>
+            <Text style={{ color: theme.textPrimary }} className="font-bold text-base text-center">
               कोई आरती या मंत्र नहीं मिला
             </Text>
-            <Text className="text-neutral-400 text-xs text-center mt-1 mb-4">
+            <Text style={{ color: theme.textMuted }} className="text-xs text-center mt-1 mb-4">
               कृपया दूसरा नाम खोजें या सभी श्रेणी चुनें
             </Text>
             <TouchableOpacity
               onPress={handleClearFilters}
               style={{
-                backgroundColor: 'rgba(255, 215, 0, 0.14)',
-                borderColor: 'rgba(255, 215, 0, 0.45)',
+                backgroundColor: theme.goldSoft,
+                borderColor: theme.goldBorder,
                 borderWidth: 1,
               }}
               className="px-4 py-2 rounded-full"
             >
-              <Text className="text-[#FFD700] text-xs font-bold">सभी देखें</Text>
+              <Text style={{ color: theme.gold }} className="text-xs font-bold">सभी देखें</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {/* Today's Sacred Inspiration Card */}
         <View
-          style={{ elevation: 2 }}
-          className="rounded-2xl bg-[#1E1E1E] border border-neutral-800 p-5 mb-6"
+          style={{
+            elevation: 2,
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="rounded-2xl p-5 mb-6"
         >
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center">
@@ -678,29 +768,29 @@ export default function HomeScreen() {
                   width: 6,
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: '#FFD700',
+                  backgroundColor: theme.goldBright,
                   marginRight: 6,
                 }}
               />
-              <Text className="text-[#FFD700] font-bold text-xs uppercase tracking-wider">
+              <Text style={{ color: theme.gold }} className="font-bold text-xs uppercase tracking-wider">
                 Sacred Thought of the Day
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: 'rgba(255, 127, 80, 0.15)',
-                borderColor: 'rgba(255, 127, 80, 0.3)',
+                backgroundColor: theme.primarySoft,
+                borderColor: theme.primaryBorder,
               }}
               className="px-2.5 py-0.5 rounded-full border"
             >
-              <Text className="text-[#FF7F50] text-[10px] font-bold">GITA 2.47</Text>
+              <Text style={{ color: theme.primary }} className="text-[10px] font-bold">GITA 2.47</Text>
             </View>
           </View>
 
-          <Text className="text-white text-base font-serif italic text-center my-3 leading-relaxed">
+          <Text style={{ color: theme.textPrimary }} className="text-base font-serif italic text-center my-3 leading-relaxed">
             {`"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥"`}
           </Text>
-          <Text className="text-neutral-400 text-xs text-center leading-relaxed">
+          <Text style={{ color: theme.textMuted }} className="text-xs text-center leading-relaxed">
             Focus on selfless devotion and righteous duty without attachment to the fruits of action.
           </Text>
         </View>

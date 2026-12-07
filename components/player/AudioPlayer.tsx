@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { useAudioStore } from '@/store/useAudioStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import * as Haptics from 'expo-haptics';
 
 export const AudioPlayer: React.FC = () => {
+  const theme = useAppTheme();
   const { currentTrack, isPlaying, duration, position, setIsPlaying, seekTo } =
     useAudioStore();
 
@@ -42,22 +44,34 @@ export const AudioPlayer: React.FC = () => {
 
   return (
     <View
-      style={{ elevation: 6 }}
-      className="w-full bg-[#1E1E1E] rounded-3xl p-6 border border-neutral-800"
+      style={{
+        elevation: 6,
+        backgroundColor: theme.surface,
+        borderColor: theme.border,
+        borderWidth: 1,
+      }}
+      className="w-full rounded-3xl p-6"
     >
       {/* Header Tag */}
       <View className="flex-row items-center justify-between mb-4">
         <View
-          style={{ backgroundColor: 'rgba(255, 127, 80, 0.1)', borderColor: 'rgba(255, 127, 80, 0.2)' }}
+          style={{ backgroundColor: theme.primarySoft, borderColor: theme.primaryBorder }}
           className="flex-row items-center px-3 py-1 rounded-full border"
         >
-          <Text className="text-[#FF7F50] text-xs font-semibold uppercase tracking-wider">
+          <Text style={{ color: theme.primary }} className="text-xs font-semibold uppercase tracking-wider">
             {currentTrack.type ?? 'Sacred Mantra'} • Devotional Player
           </Text>
         </View>
 
-        <View className="px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800">
-          <Text className="text-xs font-semibold text-[#FFD700]">
+        <View
+          style={{
+            backgroundColor: theme.surfaceSubtle,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="px-3 py-1 rounded-full"
+        >
+          <Text style={{ color: theme.gold }} className="text-xs font-semibold">
             {isPlaying ? '▶ Playing' : '⏸ Paused'}
           </Text>
         </View>
@@ -68,14 +82,19 @@ export const AudioPlayer: React.FC = () => {
         {currentTrack.thumbnailUrl ? (
           <Image
             source={{ uri: currentTrack.thumbnailUrl }}
-            className="w-24 h-24 rounded-2xl mb-3 border border-neutral-700 bg-neutral-900"
+            style={{
+              backgroundColor: theme.surfaceSubtle,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="w-24 h-24 rounded-2xl mb-3"
             resizeMode="cover"
           />
         ) : null}
-        <Text className="text-white text-xl font-bold text-center tracking-wide">
+        <Text style={{ color: theme.textPrimary }} className="text-xl font-bold text-center tracking-wide">
           {currentTrack.title}
         </Text>
-        <Text className="text-neutral-400 text-xs mt-1">
+        <Text style={{ color: theme.textMuted }} className="text-xs mt-1">
           Nirakaar Bhaktimay • Divine Chanting
         </Text>
       </View>
@@ -92,19 +111,19 @@ export const AudioPlayer: React.FC = () => {
           }}
           className="h-6 justify-center"
         >
-          <View className="h-1.5 w-full bg-neutral-800 rounded-full overflow-hidden">
+          <View style={{ backgroundColor: theme.seekTrackBg }} className="h-1.5 w-full rounded-full overflow-hidden">
             <View
-              className="h-full bg-[#FF7F50] rounded-full"
-              style={{ width: `${progressPercentage}%` }}
+              className="h-full rounded-full"
+              style={{ width: `${progressPercentage}%`, backgroundColor: theme.primary }}
             />
           </View>
         </TouchableOpacity>
 
         <View className="flex-row justify-between mt-1">
-          <Text className="text-neutral-400 text-[11px] font-mono">
+          <Text style={{ color: theme.textMuted }} className="text-[11px] font-mono">
             {formatTime(position)}
           </Text>
-          <Text className="text-neutral-400 text-[11px] font-mono">
+          <Text style={{ color: theme.textMuted }} className="text-[11px] font-mono">
             {formatTime(duration)}
           </Text>
         </View>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ViewProps } from 'react-native';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export interface CardProps extends ViewProps {
   children: React.ReactNode;
@@ -14,24 +15,32 @@ export const Card: React.FC<CardProps> = ({
   style,
   ...rest
 }) => {
-  const getVariantClass = () => {
+  const theme = useAppTheme();
+
+  const getBorderColor = () => {
     switch (variant) {
-      case 'elevated':
-        return 'bg-surface-dark border border-neutral-800';
       case 'goldGlow':
-        return 'bg-surface-dark border border-amber-400';
+        return theme.goldBright;
       case 'primaryGlow':
-        return 'bg-surface-dark border border-[#FF7F50]';
+        return theme.primary;
+      case 'elevated':
       case 'default':
       default:
-        return 'bg-surface-dark border border-neutral-800';
+        return theme.border;
     }
   };
 
   return (
     <View
-      className={`rounded-2xl p-4 ${getVariantClass()} ${className}`}
-      style={style}
+      className={`rounded-2xl p-4 ${className}`}
+      style={[
+        {
+          backgroundColor: theme.surface,
+          borderColor: getBorderColor(),
+          borderWidth: 1,
+        },
+        style,
+      ]}
       {...rest}
     >
       {children}

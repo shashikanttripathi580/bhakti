@@ -3,12 +3,14 @@ import { View, Text, TouchableOpacity, Pressable, Image } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioStore } from '@/store/useAudioStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import * as Haptics from 'expo-haptics';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
 
 export const MiniPlayer: React.FC = () => {
   const { currentTrack, isPlaying, position, duration, setIsPlaying } = useAudioStore();
+  const theme = useAppTheme();
 
   // If no track is loaded, don't render anything
   if (!currentTrack) {
@@ -40,21 +42,24 @@ export const MiniPlayer: React.FC = () => {
       onPress={handleOpenFullPlayer}
       style={{
         elevation: 8,
-        shadowColor: '#000000',
+        shadowColor: theme.shadowColor,
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.5,
+        shadowOpacity: theme.isDark ? 0.5 : 0.16,
         shadowRadius: 10,
+        backgroundColor: theme.surface,
+        borderColor: theme.border,
+        borderWidth: 1,
       }}
-      className="mx-3.5 mb-2 rounded-2xl bg-[#1E1E1E] border border-neutral-800 overflow-hidden relative"
+      className="mx-3.5 mb-2 rounded-2xl overflow-hidden relative"
       accessibilityRole="button"
       accessibilityLabel={`Now playing ${currentTrack.title}. Tap to open player.`}
     >
       {/* Real-time Playback Progress Hairline Bar */}
-      <View className="w-full h-1 bg-neutral-800">
+      <View style={{ backgroundColor: theme.seekTrackBg }} className="w-full h-1">
         <View
           style={{
             width: `${progressPercent}%`,
-            backgroundColor: '#FF7F50',
+            backgroundColor: theme.primary,
             height: '100%',
           }}
         />
@@ -66,7 +71,12 @@ export const MiniPlayer: React.FC = () => {
           <View className="relative">
             <Image
               source={currentTrack.imageSource || { uri: currentTrack.thumbnailUrl }}
-              className="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-700"
+              style={{
+                backgroundColor: theme.surfaceSubtle,
+                borderColor: theme.border,
+                borderWidth: 1,
+              }}
+              className="w-12 h-12 rounded-xl"
               resizeMode="cover"
             />
             {isPlaying && (
@@ -78,9 +88,9 @@ export const MiniPlayer: React.FC = () => {
                   width: 14,
                   height: 14,
                   borderRadius: 7,
-                  backgroundColor: '#FF7F50',
+                  backgroundColor: theme.primary,
                   borderWidth: 2,
-                  borderColor: '#1E1E1E',
+                  borderColor: theme.surface,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -101,21 +111,24 @@ export const MiniPlayer: React.FC = () => {
           <View className="ml-3 flex-1">
             <Text
               numberOfLines={1}
-              className="text-white font-bold text-sm tracking-tight"
+              style={{ color: theme.textPrimary }}
+              className="font-bold text-sm tracking-tight"
             >
               {currentTrack.title}
             </Text>
             <View className="flex-row items-center mt-0.5">
               <Text
                 numberOfLines={1}
-                className={`text-xs font-medium ${
-                  isPlaying ? 'text-[#FF7F50]' : 'text-neutral-400'
-                }`}
+                style={{ color: isPlaying ? theme.primary : theme.textMuted }}
+                className="text-xs font-medium"
               >
                 {isPlaying ? 'Playing divine chant...' : 'Paused'}
               </Text>
               {currentTrack.type && (
-                <Text className="text-neutral-500 text-[11px] ml-1.5 font-mono">
+                <Text
+                  style={{ color: theme.textSubtle }}
+                  className="text-[11px] ml-1.5 font-mono"
+                >
                   • {currentTrack.type}
                 </Text>
               )}
@@ -133,13 +146,13 @@ export const MiniPlayer: React.FC = () => {
           {/* Quick Aarti Temple Bell (Rings over playing song without opening full player) */}
           <View
             style={{
-              backgroundColor: 'rgba(255, 215, 0, 0.12)',
-              borderColor: 'rgba(255, 215, 0, 0.35)',
+              backgroundColor: theme.goldSoft,
+              borderColor: theme.goldBorder,
               borderWidth: 1,
             }}
             className="w-10 h-10 rounded-full items-center justify-center mr-2"
           >
-            <TempleBell size={22} color="#FFD700" />
+            <TempleBell size={22} color={theme.goldBright} />
           </View>
 
           {/* Play/Pause Toggle Button (isolated from modal open) */}
@@ -151,10 +164,11 @@ export const MiniPlayer: React.FC = () => {
             }}
             style={{
               elevation: 4,
+              backgroundColor: theme.primary,
               borderWidth: 1,
-              borderColor: 'rgba(255, 127, 80, 0.4)',
+              borderColor: theme.primaryBorder,
             }}
-            className="w-11 h-11 rounded-full bg-[#FF7F50] items-center justify-center"
+            className="w-11 h-11 rounded-full items-center justify-center"
             accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
           >
             <Ionicons

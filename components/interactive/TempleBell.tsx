@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAppTheme } from '@/store/useThemeStore';
 
 // 1. Safe dynamic loading of modern expo-audio (official in Expo SDK 57)
 let ExpoAudioModule: typeof import('expo-audio') | null = null;
@@ -105,13 +106,15 @@ export interface TempleBellProps {
 
 export const TempleBell: React.FC<TempleBellProps> = ({
   size = 40,
-  color = '#FFD700',
+  color,
   style,
   asCard = false,
   asAartiBar = false,
   showLabel = false,
   onRung,
 }) => {
+  const theme = useAppTheme();
+  const bellColor = color ?? theme.goldBright;
   const playersRef = useRef<any[]>([]);
   const playerIndexRef = useRef<number>(0);
   const soundRef = useRef<any>(null);
@@ -357,13 +360,13 @@ export const TempleBell: React.FC<TempleBellProps> = ({
         style={[
           {
             elevation: 4,
-            borderColor: ringCount > 0 ? '#FFD700' : 'rgba(255, 215, 0, 0.35)',
+            borderColor: ringCount > 0 ? theme.goldBright : theme.goldBorder,
             borderWidth: 1.5,
-            backgroundColor: '#1E1E1E',
+            backgroundColor: theme.surface,
           },
           style,
         ]}
-        className="w-full rounded-2xl p-3 flex-row items-center justify-between active:bg-neutral-800"
+        className="w-full rounded-2xl p-3 flex-row items-center justify-between"
       >
         <View className="flex-row items-center flex-1 mr-3">
           <View
@@ -371,25 +374,32 @@ export const TempleBell: React.FC<TempleBellProps> = ({
               width: 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: '#FFD700',
+              backgroundColor: theme.goldBright,
               marginRight: 10,
               elevation: 2,
             }}
           />
           <View className="flex-1">
             <View className="flex-row items-center">
-              <Text className="text-white font-bold text-sm tracking-wide">
+              <Text style={{ color: theme.textPrimary }} className="font-bold text-sm tracking-wide">
                 आरती घंटी (Aarti Temple Bell)
               </Text>
               {ringCount > 0 && (
-                <View className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40">
-                  <Text className="text-[#FFD700] text-[10px] font-bold">
+                <View
+                  style={{
+                    backgroundColor: theme.goldSoft,
+                    borderColor: theme.goldBorder,
+                    borderWidth: 1,
+                  }}
+                  className="ml-2 px-2 py-0.5 rounded-full"
+                >
+                  <Text style={{ color: theme.gold }} className="text-[10px] font-bold">
                     {ringCount} बार बजी 🔔
                   </Text>
                 </View>
               )}
             </View>
-            <Text className="text-[#FFD700] text-[11px] font-medium mt-0.5">
+            <Text style={{ color: theme.gold }} className="text-[11px] font-medium mt-0.5">
               गाना / आरती के साथ घंटी बजाएं (Ring along with chant)
             </Text>
           </View>
@@ -397,8 +407,8 @@ export const TempleBell: React.FC<TempleBellProps> = ({
 
         <View
           style={{
-            backgroundColor: 'rgba(255, 215, 0, 0.15)',
-            borderColor: 'rgba(255, 215, 0, 0.4)',
+            backgroundColor: theme.goldSoft,
+            borderColor: theme.goldBorder,
             borderWidth: 1,
           }}
           className="px-3.5 py-2 rounded-xl flex-row items-center"
@@ -415,14 +425,14 @@ export const TempleBell: React.FC<TempleBellProps> = ({
                 height: 32,
                 borderRadius: 16,
                 borderWidth: 1.5,
-                borderColor: color,
+                borderColor: bellColor,
               },
             ]}
           />
           <Animated.View style={animatedBellStyle}>
-            <MaterialCommunityIcons name="bell" size={30} color={color} />
+            <MaterialCommunityIcons name="bell" size={30} color={bellColor} />
           </Animated.View>
-          <Text className="text-[#FFD700] font-bold text-xs ml-2">बजाएं</Text>
+          <Text style={{ color: theme.gold }} className="font-bold text-xs ml-2">बजाएं</Text>
         </View>
       </Pressable>
     );
@@ -438,8 +448,16 @@ export const TempleBell: React.FC<TempleBellProps> = ({
         }}
         accessibilityRole="button"
         accessibilityLabel="Ring Sacred Temple Bell"
-        className="items-center justify-center p-4 rounded-2xl bg-[#1E1E1E] border border-neutral-800 active:bg-neutral-800 flex-1"
-        style={[{ elevation: 3 }, style]}
+        className="items-center justify-center p-4 rounded-2xl flex-1"
+        style={[
+          {
+            elevation: 3,
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          },
+          style,
+        ]}
       >
         {/* Bell Canvas (Height: 96px) */}
         <View className="items-center justify-end h-24 w-full relative">
@@ -455,8 +473,8 @@ export const TempleBell: React.FC<TempleBellProps> = ({
                 height: 58,
                 borderRadius: 29,
                 borderWidth: 2,
-                borderColor: '#FFD700',
-                backgroundColor: 'rgba(255, 215, 0, 0.12)',
+                borderColor: bellColor,
+                backgroundColor: theme.goldSoft,
               },
             ]}
           />
@@ -469,7 +487,7 @@ export const TempleBell: React.FC<TempleBellProps> = ({
 
           {/* Golden Temple Bell with Swing */}
           <Animated.View style={[animatedBellStyle, { zIndex: 10 }]}>
-            <MaterialCommunityIcons name="bell" size={46} color="#FFD700" />
+            <MaterialCommunityIcons name="bell" size={46} color={bellColor} />
           </Animated.View>
         </View>
 
@@ -481,16 +499,16 @@ export const TempleBell: React.FC<TempleBellProps> = ({
                 width: 7,
                 height: 7,
                 borderRadius: 3.5,
-                backgroundColor: '#FFD700',
+                backgroundColor: theme.goldBright,
                 marginRight: 6,
                 elevation: 2,
               }}
             />
-            <Text className="text-xs font-bold text-white tracking-wide">
+            <Text style={{ color: theme.textPrimary }} className="text-xs font-bold tracking-wide">
               घंटी बजाएं (Ring)
             </Text>
           </View>
-          <Text className="text-[10px] text-neutral-400 mt-0.5 font-serif italic">
+          <Text style={{ color: theme.textMuted }} className="text-[10px] mt-0.5 font-serif italic">
             दिव्य नाद (Sacred Sound)
           </Text>
         </View>
@@ -529,21 +547,21 @@ export const TempleBell: React.FC<TempleBellProps> = ({
             height: size,
             borderRadius: size / 2,
             borderWidth: 1.5,
-            borderColor: color,
+            borderColor: bellColor,
           },
         ]}
       />
 
       <Animated.View style={animatedBellStyle}>
-        <MaterialCommunityIcons name="bell" size={size} color={color} />
+        <MaterialCommunityIcons name="bell" size={size} color={bellColor} />
       </Animated.View>
 
       {showLabel && (
         <View className="items-center mt-3">
-          <Text className="text-xs font-bold text-white tracking-wide">
+          <Text style={{ color: theme.textPrimary }} className="text-xs font-bold tracking-wide">
             घंटी बजाएं (Ring)
           </Text>
-          <Text className="text-[10px] text-neutral-400 mt-0.5 font-serif italic">
+          <Text style={{ color: theme.textMuted }} className="text-[10px] mt-0.5 font-serif italic">
             दिव्य नाद (Sacred Sound)
           </Text>
         </View>

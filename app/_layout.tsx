@@ -12,6 +12,7 @@ import { OmLaunchLoader } from '@/components/common/OmLoader';
 import { WelcomeAuthModal } from '@/components/auth/WelcomeAuthModal';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useUserStore } from '@/store/useUserStore';
+import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
 
 // Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
 LogBox.ignoreLogs([
@@ -88,26 +89,29 @@ class AppErrorBoundary extends React.Component<
 }
 
 export default function RootLayout() {
+  const theme = useAppTheme();
+
   // Global audio engine controller for background audio and store sync
   useAudioController();
   // Check and download Expo OTA updates silently in release builds
   useOtaUpdates();
 
-  // Hydrate stored user name/profile and fetch remote song/lyrics catalog
+  // Hydrate stored theme, user name/profile, and fetch remote song/lyrics catalog
   useEffect(() => {
+    void useThemeStore.getState().hydrateTheme();
     void useUserStore.getState().hydrateUser();
     void useCatalogStore.getState().fetchCatalog();
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#121212' }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.background }}>
       <SafeAreaProvider>
         <AppErrorBoundary>
-          <StatusBar style="light" />
+          <StatusBar style={theme.statusBar} />
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: '#121212' },
+              contentStyle: { backgroundColor: theme.background },
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

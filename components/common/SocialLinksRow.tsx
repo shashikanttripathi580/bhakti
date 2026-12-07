@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export interface SocialLinkItem {
   id: 'youtube' | 'instagram' | 'facebook';
@@ -66,6 +67,8 @@ interface SocialLinksRowProps {
 }
 
 export const SocialLinksRow: React.FC<SocialLinksRowProps> = ({ variant = 'compact' }) => {
+  const theme = useAppTheme();
+
   if (variant === 'cards') {
     return (
       <View className="flex-row" style={{ gap: 10 }}>
@@ -75,7 +78,7 @@ export const SocialLinksRow: React.FC<SocialLinksRowProps> = ({ variant = 'compa
             activeOpacity={0.85}
             onPress={() => void openSocialUrl(item.url)}
             style={{
-              backgroundColor: item.backgroundColor,
+              backgroundColor: theme.isDark ? item.backgroundColor : theme.surface,
               borderColor: item.borderColor,
               borderWidth: 1,
             }}
@@ -84,8 +87,10 @@ export const SocialLinksRow: React.FC<SocialLinksRowProps> = ({ variant = 'compa
             accessibilityLabel={`Open ${item.label}`}
           >
             <Ionicons name={item.iconName} size={22} color={item.color} />
-            <Text className="text-white text-xs font-bold mt-1.5">{item.label}</Text>
-            <Text className="text-neutral-400 text-[10px] mt-0.5" numberOfLines={1}>
+            <Text style={{ color: theme.textPrimary }} className="text-xs font-bold mt-1.5">
+              {item.label}
+            </Text>
+            <Text style={{ color: theme.textMuted }} className="text-[10px] mt-0.5" numberOfLines={1}>
               {item.handle}
             </Text>
           </TouchableOpacity>

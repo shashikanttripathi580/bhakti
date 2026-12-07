@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioStore } from '@/store/useAudioStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import * as Haptics from 'expo-haptics';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
@@ -12,6 +13,7 @@ import { OmSeekBar } from '@/components/player/OmSeekBar';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function PlayerModalScreen() {
+  const theme = useAppTheme();
   const {
     currentTrack,
     isPlaying,
@@ -99,7 +101,7 @@ export default function PlayerModalScreen() {
   const safeDuration = duration > 0 ? duration : 180000;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#121212]" edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }} edges={['top', 'bottom']}>
       {/* Real-time Falling Flowers & Sacred Petals Shower Overlay */}
       <FlowerShowerOverlay />
 
@@ -107,17 +109,22 @@ export default function PlayerModalScreen() {
       <View className="flex-row items-center justify-between px-6 pt-2 pb-3">
         <TouchableOpacity
           onPress={handleClose}
-          className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 items-center justify-center active:bg-neutral-800"
+          style={{
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="w-10 h-10 rounded-full items-center justify-center"
           accessibilityLabel="Close Player"
         >
-          <Ionicons name="chevron-down" size={24} color="#FFFFFF" />
+          <Ionicons name="chevron-down" size={24} color={theme.textPrimary} />
         </TouchableOpacity>
 
         <View className="items-center">
-          <Text className="text-neutral-400 text-[11px] font-bold uppercase tracking-widest">
+          <Text style={{ color: theme.textMuted }} className="text-[11px] font-bold uppercase tracking-widest">
             NOW PLAYING
           </Text>
-          <Text className="text-[#FFD700] text-xs font-medium mt-0.5">
+          <Text style={{ color: theme.gold }} className="text-xs font-medium mt-0.5">
             सनातन संकीर्तन
           </Text>
         </View>
@@ -128,7 +135,7 @@ export default function PlayerModalScreen() {
             <FlowerOfferingButton size={20} />
           </View>
           <View className="w-10 h-10 items-center justify-center">
-            <TempleBell size={28} color="#FFD700" />
+            <TempleBell size={28} color={theme.goldBright} />
           </View>
         </View>
       </View>
@@ -141,14 +148,17 @@ export default function PlayerModalScreen() {
         {/* Album Art with Devotional Glow */}
         <View className="items-center my-2">
           <View
-            className="rounded-3xl overflow-hidden border border-neutral-800 bg-neutral-900 relative"
+            className="rounded-3xl overflow-hidden relative"
             style={{
               width: SCREEN_WIDTH * 0.65,
               height: SCREEN_WIDTH * 0.65,
               maxWidth: 250,
               maxHeight: 250,
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
               elevation: 8,
-              shadowColor: '#FF7F50',
+              shadowColor: theme.primary,
               shadowOffset: { width: 0, height: 6 },
               shadowOpacity: isPlaying ? 0.45 : 0.2,
               shadowRadius: 16,
@@ -172,7 +182,7 @@ export default function PlayerModalScreen() {
                 position: 'absolute',
                 top: 12,
                 left: 12,
-                backgroundColor: 'rgba(18, 18, 18, 0.75)',
+                backgroundColor: theme.mediaBadgeBg,
                 borderColor: 'rgba(255, 215, 0, 0.4)',
                 borderWidth: 1,
               }}
@@ -186,36 +196,44 @@ export default function PlayerModalScreen() {
         {/* Bhagwan Name, Aarti Title & Devotional Type */}
         <View className="items-center px-4 my-2">
           {currentTrack?.deityName && (
-            <View className="flex-row items-center mb-1 bg-amber-500/10 px-3 py-0.5 rounded-full border border-amber-400/30">
+            <View
+              style={{
+                backgroundColor: theme.goldSoft,
+                borderColor: theme.goldBorder,
+                borderWidth: 1,
+              }}
+              className="flex-row items-center mb-1 px-3 py-0.5 rounded-full"
+            >
               <View
                 style={{
                   width: 6,
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: '#FFD700',
+                  backgroundColor: theme.goldBright,
                   marginRight: 6,
                 }}
               />
-              <Text className="text-[#FFD700] font-bold text-xs uppercase tracking-widest">
+              <Text style={{ color: theme.gold }} className="font-bold text-xs uppercase tracking-widest">
                 {currentTrack.deityName}
               </Text>
             </View>
           )}
           <Text
             numberOfLines={2}
-            className="text-white font-extrabold text-2xl text-center tracking-tight leading-tight"
+            style={{ color: theme.textPrimary }}
+            className="font-extrabold text-2xl text-center tracking-tight leading-tight"
           >
             {currentTrack?.title ?? 'Sacred Mantra'}
           </Text>
           <View className="flex-row items-center mt-1.5">
             <View
               style={{
-                backgroundColor: 'rgba(255, 127, 80, 0.15)',
-                borderColor: 'rgba(255, 127, 80, 0.3)',
+                backgroundColor: theme.primarySoft,
+                borderColor: theme.primaryBorder,
               }}
               className="px-3 py-0.5 rounded-full border"
             >
-              <Text className="text-[#FF7F50] font-semibold text-xs uppercase tracking-wider">
+              <Text style={{ color: theme.primary }} className="font-semibold text-xs uppercase tracking-wider">
                 {currentTrack?.type ?? 'Bhajan / Mantra'}
               </Text>
             </View>
@@ -239,10 +257,10 @@ export default function PlayerModalScreen() {
           />
 
           <View className="flex-row justify-between px-1 mt-0.5">
-            <Text className="text-neutral-400 text-xs font-mono">
+            <Text style={{ color: theme.textMuted }} className="text-xs font-mono">
               {formatTime(currentDisplayPosition)}
             </Text>
-            <Text className="text-neutral-400 text-xs font-mono">
+            <Text style={{ color: theme.textMuted }} className="text-xs font-mono">
               {formatTime(duration || safeDuration)}
             </Text>
           </View>
@@ -260,7 +278,7 @@ export default function PlayerModalScreen() {
             <Ionicons
               name={isLooping ? 'repeat' : 'repeat-outline'}
               size={24}
-              color={isLooping ? '#FF7F50' : '#888888'}
+              color={isLooping ? theme.primary : theme.tabBarInactive}
             />
             {isLooping && (
               <View
@@ -268,7 +286,7 @@ export default function PlayerModalScreen() {
                   width: 4,
                   height: 4,
                   borderRadius: 2,
-                  backgroundColor: '#FF7F50',
+                  backgroundColor: theme.primary,
                   marginTop: 3,
                 }}
               />
@@ -282,7 +300,7 @@ export default function PlayerModalScreen() {
             className="p-3"
             accessibilityLabel="Previous Track"
           >
-            <Ionicons name="play-skip-back" size={28} color="#FFFFFF" />
+            <Ionicons name="play-skip-back" size={28} color={theme.textPrimary} />
           </TouchableOpacity>
 
           {/* Play/Pause (Grand Saffron Glowing Button) */}
@@ -291,14 +309,15 @@ export default function PlayerModalScreen() {
             onPress={handleTogglePlay}
             style={{
               elevation: 8,
+              backgroundColor: theme.primary,
               borderWidth: 2,
-              borderColor: 'rgba(255, 127, 80, 0.5)',
-              shadowColor: '#FF7F50',
+              borderColor: theme.primaryBorder,
+              shadowColor: theme.primary,
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.45,
               shadowRadius: 12,
             }}
-            className="w-20 h-20 rounded-full bg-[#FF7F50] items-center justify-center"
+            className="w-20 h-20 rounded-full items-center justify-center"
             accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
           >
             <Ionicons
@@ -316,7 +335,7 @@ export default function PlayerModalScreen() {
             className="p-3"
             accessibilityLabel="Next Track"
           >
-            <Ionicons name="play-skip-forward" size={28} color="#FFFFFF" />
+            <Ionicons name="play-skip-forward" size={28} color={theme.textPrimary} />
           </TouchableOpacity>
 
           {/* Favorite / Blessing Heart Button */}
@@ -329,7 +348,7 @@ export default function PlayerModalScreen() {
             <Ionicons
               name={isFavorite ? 'heart' : 'heart-outline'}
               size={25}
-              color={isFavorite ? '#FF7F50' : '#888888'}
+              color={isFavorite ? theme.primary : theme.tabBarInactive}
             />
             {isFavorite && (
               <View
@@ -337,7 +356,7 @@ export default function PlayerModalScreen() {
                   width: 4,
                   height: 4,
                   borderRadius: 2,
-                  backgroundColor: '#FF7F50',
+                  backgroundColor: theme.primary,
                   marginTop: 3,
                 }}
               />
@@ -347,15 +366,25 @@ export default function PlayerModalScreen() {
 
         {/* Aarti Lyrics Card (Sing Along & Read) */}
         {currentTrack?.lyrics && currentTrack.lyrics.length > 0 && (
-          <View className="w-full bg-[#1A1A1A] border border-neutral-800 rounded-2xl p-4 my-2">
-            <View className="flex-row items-center justify-between pb-2 border-b border-neutral-800">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="w-full rounded-2xl p-4 my-2"
+          >
+            <View
+              style={{ borderBottomColor: theme.borderSubtle, borderBottomWidth: 1 }}
+              className="flex-row items-center justify-between pb-2"
+            >
               <View className="flex-row items-center flex-1 mr-2">
                 <Text className="text-base mr-2">📜</Text>
                 <View>
-                  <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-wider">
+                  <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-wider">
                     आरती के पावन बोल (Sing Along)
                   </Text>
-                  <Text className="text-neutral-400 text-[10px]">
+                  <Text style={{ color: theme.textMuted }} className="text-[10px]">
                     साथ में गाएं और पाठ करें
                   </Text>
                 </View>
@@ -371,21 +400,21 @@ export default function PlayerModalScreen() {
                     router.push({ pathname: '/aarti-reader', params: { id: currentTrack.id } });
                   }}
                   style={{
-                    backgroundColor: 'rgba(255, 215, 0, 0.12)',
-                    borderColor: 'rgba(255, 215, 0, 0.4)',
+                    backgroundColor: theme.goldSoft,
+                    borderColor: theme.goldBorder,
                     borderWidth: 1,
                   }}
                   className="px-2.5 py-1 rounded-lg mr-2 flex-row items-center"
                 >
-                  <Ionicons name="expand-outline" size={12} color="#FFD700" style={{ marginRight: 3 }} />
-                  <Text className="text-[#FFD700] text-[11px] font-bold">पूरा पढ़ें</Text>
+                  <Ionicons name="expand-outline" size={12} color={theme.gold} style={{ marginRight: 3 }} />
+                  <Text style={{ color: theme.gold }} className="text-[11px] font-bold">पूरा पढ़ें</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   onPress={() => setShowLyrics(!showLyrics)}
                   className="p-1"
                 >
-                  <Text className="text-neutral-400 text-xs font-bold">
+                  <Text style={{ color: theme.textMuted }} className="text-xs font-bold">
                     {showLyrics ? '▲' : '▼'}
                   </Text>
                 </TouchableOpacity>
@@ -400,7 +429,8 @@ export default function PlayerModalScreen() {
                   return (
                     <Text
                       key={idx}
-                      className="text-neutral-100 text-sm text-center py-1.5 leading-relaxed font-serif"
+                      style={{ color: theme.textSecondary }}
+                      className="text-sm text-center py-1.5 leading-relaxed font-serif"
                     >
                       {line}
                     </Text>
@@ -412,7 +442,11 @@ export default function PlayerModalScreen() {
                 onPress={() => setShowLyrics(true)}
                 className="pt-2"
               >
-                <Text numberOfLines={1} className="text-neutral-400 text-xs text-center italic font-serif">
+                <Text
+                  numberOfLines={1}
+                  style={{ color: theme.textMuted }}
+                  className="text-xs text-center italic font-serif"
+                >
                   {`"${currentTrack.lyrics[0]}" • साथ गाने हेतु टैप करें`}
                 </Text>
               </TouchableOpacity>
@@ -428,7 +462,7 @@ export default function PlayerModalScreen() {
 
         {/* Devotional Footer Mantra */}
         <View className="items-center mt-2 mb-4">
-          <Text className="text-neutral-500 text-[11px] font-serif italic text-center">
+          <Text style={{ color: theme.textSubtle }} className="text-[11px] font-serif italic text-center">
             ॐ शान्तिः शान्तिः शान्तिः • May this divine chant bring peace
           </Text>
         </View>

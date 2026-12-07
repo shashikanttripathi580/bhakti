@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, Text, GestureResponderEvent, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { OmSpinner } from '@/components/common/OmLoader';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export interface ButtonProps {
   title: string;
@@ -26,6 +27,8 @@ export const Button: React.FC<ButtonProps> = ({
   className = '',
   hapticFeedback = true,
 }) => {
+  const theme = useAppTheme();
+
   const handlePress = (e: GestureResponderEvent) => {
     if (disabled || loading) return;
     if (hapticFeedback) {
@@ -38,37 +41,52 @@ export const Button: React.FC<ButtonProps> = ({
     onPress(e);
   };
 
-  const getVariantContainerClass = () => {
+  const getVariantStyle = () => {
     switch (variant) {
       case 'primary':
-        return 'bg-primary';
+        return {
+          container: { backgroundColor: theme.primary, borderWidth: 0 },
+          textColor: '#FFFFFF',
+          weight: '600' as const,
+        };
       case 'gold':
-        return 'bg-accent-gold';
+        return {
+          container: { backgroundColor: theme.goldBright, borderWidth: 0 },
+          textColor: '#121212',
+          weight: '700' as const,
+        };
       case 'secondary':
-        return 'bg-surface-dark border border-neutral-800';
+        return {
+          container: {
+            backgroundColor: theme.surface,
+            borderWidth: 1,
+            borderColor: theme.border,
+          },
+          textColor: theme.textSecondary,
+          weight: '500' as const,
+        };
       case 'outline':
-        return 'bg-transparent border border-primary';
+        return {
+          container: {
+            backgroundColor: 'transparent',
+            borderWidth: 1,
+            borderColor: theme.primary,
+          },
+          textColor: theme.primary,
+          weight: '600' as const,
+        };
       case 'ghost':
-        return 'bg-transparent';
+        return {
+          container: { backgroundColor: 'transparent', borderWidth: 0 },
+          textColor: theme.textMuted,
+          weight: '500' as const,
+        };
       default:
-        return 'bg-primary';
-    }
-  };
-
-  const getVariantTextClass = () => {
-    switch (variant) {
-      case 'primary':
-        return 'text-white font-semibold';
-      case 'gold':
-        return 'text-neutral-950 font-bold';
-      case 'secondary':
-        return 'text-neutral-200 font-medium';
-      case 'outline':
-        return 'text-primary font-semibold';
-      case 'ghost':
-        return 'text-neutral-300 font-medium';
-      default:
-        return 'text-white font-semibold';
+        return {
+          container: { backgroundColor: theme.primary, borderWidth: 0 },
+          textColor: '#FFFFFF',
+          weight: '600' as const,
+        };
     }
   };
 
@@ -85,14 +103,15 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const sizeConfig = getSizeClasses();
+  const variantStyle = getVariantStyle();
 
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
       disabled={disabled || loading}
-      style={{ opacity: disabled ? 0.5 : 1 }}
-      className={`flex-row items-center justify-center ${sizeConfig.container} ${getVariantContainerClass()} ${className}`}
+      style={[variantStyle.container, { opacity: disabled ? 0.5 : 1 }]}
+      className={`flex-row items-center justify-center ${sizeConfig.container} ${className}`}
     >
       {loading ? (
         <View className="mr-2">
@@ -102,7 +121,10 @@ export const Button: React.FC<ButtonProps> = ({
         <View className="mr-2">{icon}</View>
       ) : null}
 
-      <Text className={`${sizeConfig.text} ${getVariantTextClass()}`}>
+      <Text
+        style={{ color: variantStyle.textColor, fontWeight: variantStyle.weight }}
+        className={sizeConfig.text}
+      >
         {title}
       </Text>
     </TouchableOpacity>

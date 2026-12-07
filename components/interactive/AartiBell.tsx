@@ -8,8 +8,10 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export const AartiBell: React.FC = () => {
+  const theme = useAppTheme();
   const rotation = useSharedValue(0);
 
   const ringBell = () => {
@@ -38,7 +40,12 @@ export const AartiBell: React.FC = () => {
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={ringBell}
-      className="items-center justify-center p-3 rounded-2xl bg-surface-dark border border-neutral-800"
+      style={{
+        backgroundColor: theme.surface,
+        borderColor: theme.border,
+        borderWidth: 1,
+      }}
+      className="items-center justify-center p-3 rounded-2xl"
     >
       <View className="items-center h-16 justify-center">
         <Animated.View style={animatedBellStyle} className="items-center">
@@ -46,7 +53,7 @@ export const AartiBell: React.FC = () => {
         </Animated.View>
       </View>
 
-      <Text className="text-[11px] font-medium text-neutral-300 mt-2">
+      <Text style={{ color: theme.textSecondary }} className="text-[11px] font-medium mt-2">
         घंटी बजाएं (Ring Bell)
       </Text>
     </TouchableOpacity>

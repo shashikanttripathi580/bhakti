@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, Image, LayoutChangeEvent, GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useAppTheme } from '@/store/useThemeStore';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -37,6 +38,7 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
   onValueChange,
   onSlidingComplete,
 }) => {
+  const theme = useAppTheme();
   const [trackWidth, setTrackWidth] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -263,7 +265,7 @@ export const OmSeekBar: React.FC<OmSeekBarProps> = ({
         style={{
           height: TRACK_HEIGHT,
           width: '100%',
-          backgroundColor: '#262626',
+          backgroundColor: theme.seekTrackBg,
           borderRadius: TRACK_HEIGHT / 2,
           overflow: 'hidden',
         }}

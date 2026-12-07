@@ -3,9 +3,11 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
+import { useAppTheme } from '@/store/useThemeStore';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
 
   // On Android with 3-button navigation, insets.bottom is typically 24-48px.
   // On iOS with Home indicator, insets.bottom is typically 34px.
@@ -18,15 +20,15 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#121212',
-          borderTopColor: '#1E1E1E',
+          backgroundColor: theme.tabBarBg,
+          borderTopColor: theme.tabBarBorder,
           borderTopWidth: 1,
           height: 56 + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: 6,
         },
-        tabBarActiveTintColor: '#FF7F50',
-        tabBarInactiveTintColor: '#888888',
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.tabBarInactive,
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: '600',

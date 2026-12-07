@@ -7,13 +7,28 @@ import { SocialLinksRow } from '@/components/common/SocialLinksRow';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useUserStore } from '@/store/useUserStore';
+import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
+import { ThemePreference } from '@/constants/theme';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import * as Haptics from 'expo-haptics';
 import * as Updates from 'expo-updates';
 
+const THEME_OPTIONS: {
+  id: ThemePreference;
+  label: string;
+  hindi: string;
+  icon: 'moon' | 'sunny' | 'phone-portrait-outline';
+}[] = [
+  { id: 'dark', label: 'Dark', hindi: 'रात्रि', icon: 'moon' },
+  { id: 'light', label: 'Light', hindi: 'प्रभात', icon: 'sunny' },
+  { id: 'system', label: 'Auto', hindi: 'सिस्टम', icon: 'phone-portrait-outline' },
+];
+
 export default function SettingsScreen() {
   const { currentTrack, isPlaying, isLooping, setIsLooping, resetTrack } = useAudioStore();
   const { user, updateDisplayName, signOut } = useUserStore();
+  const theme = useAppTheme();
+  const setThemePreference = useThemeStore((state) => state.setThemePreference);
   const [backgroundAudioEnabled, setBackgroundAudioEnabled] = useState<boolean>(true);
   const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(true);
   const [highQualityAudio, setHighQualityAudio] = useState<boolean>(true);
@@ -42,8 +57,17 @@ export default function SettingsScreen() {
     setBackgroundAudioEnabled(val);
   };
 
+  const handleSelectTheme = (pref: ThemePreference) => {
+    if (hapticsEnabled) {
+      try {
+        Haptics.selectionAsync();
+      } catch {}
+    }
+    setThemePreference(pref);
+  };
+
   return (
-    <SafeAreaView className="flex-1 bg-[#121212]" edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }} edges={['top']}>
       <Header title="Settings" subtitle="Preferences & Devotional Configuration" />
 
       <ScrollView
@@ -53,37 +77,45 @@ export default function SettingsScreen() {
       >
         {/* Bhakt Account & Profile Section */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
             Bhakt Profile
           </Text>
 
-          <View className="p-4 rounded-xl bg-[#1E1E1E] border border-neutral-800">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="p-4 rounded-xl"
+          >
             <View className="flex-row items-center">
               {user?.photoUrl ? (
                 <Image
                   source={{ uri: user.photoUrl }}
-                  className="w-12 h-12 rounded-full border border-[#FFD700] mr-3"
+                  style={{ borderColor: theme.goldBright, borderWidth: 1 }}
+                  className="w-12 h-12 rounded-full mr-3"
                 />
               ) : (
                 <View
                   style={{
-                    backgroundColor: '#1E1410',
-                    borderColor: '#FFD700',
+                    backgroundColor: theme.omBadgeBg,
+                    borderColor: theme.goldBright,
                     borderWidth: 1.5,
                   }}
                   className="w-12 h-12 rounded-full items-center justify-center mr-3"
                 >
-                  <Text className="text-[#FFD700] text-lg font-bold">
+                  <Text style={{ color: theme.gold }} className="text-lg font-bold">
                     {user?.name ? user.name.charAt(0).toUpperCase() : 'ॐ'}
                   </Text>
                 </View>
               )}
 
               <View className="flex-1 mr-2">
-                <Text className="text-white font-bold text-base" numberOfLines={1}>
+                <Text style={{ color: theme.textPrimary }} className="font-bold text-base" numberOfLines={1}>
                   {user?.name ?? 'Guest Bhakt'}
                 </Text>
-                <Text className="text-neutral-400 text-xs mt-0.5" numberOfLines={1}>
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5" numberOfLines={1}>
                   {user?.authProvider === 'google'
                     ? user.email || 'Signed in with Google'
                     : user
@@ -98,9 +130,14 @@ export default function SettingsScreen() {
                     setDraftName(user.name);
                     setEditingName((prev) => !prev);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-700"
+                  style={{
+                    backgroundColor: theme.surfaceSubtle,
+                    borderColor: theme.border,
+                    borderWidth: 1,
+                  }}
+                  className="px-3 py-1.5 rounded-lg"
                 >
-                  <Text className="text-[#FFD700] text-xs font-semibold">
+                  <Text style={{ color: theme.gold }} className="text-xs font-semibold">
                     {editingName ? 'Cancel' : 'Edit'}
                   </Text>
                 </TouchableOpacity>
@@ -108,14 +145,23 @@ export default function SettingsScreen() {
             </View>
 
             {editingName ? (
-              <View className="flex-row items-center mt-3 pt-3 border-t border-neutral-800" style={{ gap: 8 }}>
+              <View
+                style={{ borderTopColor: theme.border, borderTopWidth: 1, gap: 8 }}
+                className="flex-row items-center mt-3 pt-3"
+              >
                 <TextInput
                   value={draftName}
                   onChangeText={setDraftName}
                   placeholder="नया नाम लिखें..."
-                  placeholderTextColor="#737373"
+                  placeholderTextColor={theme.textSubtle}
                   maxLength={40}
-                  className="flex-1 bg-[#121212] text-white text-xs px-3 py-2.5 rounded-lg border border-neutral-700"
+                  style={{
+                    backgroundColor: theme.inputBg,
+                    color: theme.textPrimary,
+                    borderColor: theme.border,
+                    borderWidth: 1,
+                  }}
+                  className="flex-1 text-xs px-3 py-2.5 rounded-lg"
                 />
                 <TouchableOpacity
                   onPress={() => {
@@ -123,7 +169,8 @@ export default function SettingsScreen() {
                       setEditingName(false);
                     }
                   }}
-                  className="bg-[#FF7F50] px-4 py-2.5 rounded-lg"
+                  style={{ backgroundColor: theme.primary }}
+                  className="px-4 py-2.5 rounded-lg"
                 >
                   <Text className="text-white text-xs font-bold">Save</Text>
                 </TouchableOpacity>
@@ -131,7 +178,10 @@ export default function SettingsScreen() {
             ) : null}
 
             {user?.authProvider !== 'google' ? (
-              <View className="mt-3 pt-3 border-t border-neutral-800">
+              <View
+                style={{ borderTopColor: theme.border, borderTopWidth: 1 }}
+                className="mt-3 pt-3"
+              >
                 <GoogleSignInButton label="Continue with Google" />
               </View>
             ) : null}
@@ -145,66 +195,179 @@ export default function SettingsScreen() {
                   setEditingName(false);
                   signOut();
                 }}
-                className="mt-3 flex-row items-center justify-center py-2 rounded-lg bg-neutral-900 border border-neutral-800"
+                style={{
+                  backgroundColor: theme.surfaceSubtle,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                }}
+                className="mt-3 flex-row items-center justify-center py-2 rounded-lg"
               >
-                <Ionicons name="log-out-outline" size={14} color="#A3A3A3" style={{ marginRight: 6 }} />
-                <Text className="text-neutral-300 text-xs font-medium">Switch Account / Sign Out</Text>
+                <Ionicons name="log-out-outline" size={14} color={theme.textMuted} style={{ marginRight: 6 }} />
+                <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
+                  Switch Account / Sign Out
+                </Text>
               </TouchableOpacity>
             ) : null}
           </View>
         </View>
 
+        {/* Appearance & Theme Mode */}
+        <View className="mb-6">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
+            Appearance • थीम मोड
+          </Text>
+
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="p-4 rounded-xl"
+          >
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-1 mr-3">
+                <Text style={{ color: theme.textPrimary }} className="font-medium text-sm">
+                  App Theme (Light / Dark)
+                </Text>
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
+                  {theme.preference === 'system'
+                    ? `Following phone setting (${theme.isDark ? 'Dark' : 'Light'})`
+                    : theme.isDark
+                      ? 'Sacred Dark Mode active'
+                      : 'Warm Chandan Light Mode active'}
+                </Text>
+              </View>
+              <Ionicons
+                name={theme.isDark ? 'moon' : 'sunny'}
+                size={20}
+                color={theme.gold}
+              />
+            </View>
+
+            <View className="flex-row" style={{ gap: 8 }}>
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = theme.preference === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    activeOpacity={0.85}
+                    onPress={() => handleSelectTheme(opt.id)}
+                    style={{
+                      flex: 1,
+                      backgroundColor: isSelected ? theme.primarySoft : theme.surfaceSubtle,
+                      borderColor: isSelected ? theme.primary : theme.border,
+                      borderWidth: 1.2,
+                    }}
+                    className="py-2.5 px-2 rounded-xl items-center justify-center"
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`Select ${opt.label} theme`}
+                  >
+                    <Ionicons
+                      name={opt.icon}
+                      size={16}
+                      color={isSelected ? theme.primary : theme.textMuted}
+                    />
+                    <Text
+                      style={{
+                        color: isSelected ? theme.primary : theme.textPrimary,
+                        fontWeight: isSelected ? '700' : '600',
+                      }}
+                      className="text-xs mt-1"
+                    >
+                      {opt.label}
+                    </Text>
+                    <Text style={{ color: theme.textMuted }} className="text-[10px]">
+                      {opt.hindi}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
         {/* Active Track Section if any */}
         {currentTrack ? (
-          <View className="mb-6 p-4 rounded-xl bg-[#1E1E1E] border border-neutral-800">
-            <Text className="text-[#FF7F50] text-xs font-semibold uppercase tracking-wider mb-1">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="mb-6 p-4 rounded-xl"
+          >
+            <Text style={{ color: theme.primary }} className="text-xs font-semibold uppercase tracking-wider mb-1">
               Currently Selected Track
             </Text>
-            <Text className="text-white font-bold text-base">{currentTrack.title}</Text>
-            <Text className="text-neutral-400 text-xs mt-0.5">
+            <Text style={{ color: theme.textPrimary }} className="font-bold text-base">
+              {currentTrack.title}
+            </Text>
+            <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
               Status: {isPlaying ? 'Playing' : 'Paused'}
             </Text>
             <TouchableOpacity
               onPress={() => resetTrack()}
-              className="mt-3 bg-neutral-900 border border-neutral-700 py-2 px-4 rounded-lg self-start"
+              style={{
+                backgroundColor: theme.surfaceSubtle,
+                borderColor: theme.border,
+                borderWidth: 1,
+              }}
+              className="mt-3 py-2 px-4 rounded-lg self-start"
             >
-              <Text className="text-neutral-300 text-xs font-medium">Clear Current Track</Text>
+              <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
+                Clear Current Track
+              </Text>
             </TouchableOpacity>
           </View>
         ) : null}
 
         {/* Audio & Streaming Settings */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
             Audio & Chanting Preferences
           </Text>
 
-          <View className="bg-[#1E1E1E] rounded-xl border border-neutral-800 divide-y divide-neutral-800">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="rounded-xl overflow-hidden"
+          >
             {/* Background Streaming */}
-            <View className="flex-row items-center justify-between p-4">
+            <View
+              style={{ borderBottomColor: theme.borderSubtle, borderBottomWidth: 1 }}
+              className="flex-row items-center justify-between p-4"
+            >
               <View className="flex-1 mr-3">
-                <Text className="text-white font-medium text-sm">
+                <Text style={{ color: theme.textPrimary }} className="font-medium text-sm">
                   Background Audio Chanting
                 </Text>
-                <Text className="text-neutral-400 text-xs mt-0.5">
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
                   Keep mantras chanting even when screen is locked
                 </Text>
               </View>
               <Switch
                 value={backgroundAudioEnabled}
                 onValueChange={handleToggleBackground}
-                trackColor={{ false: '#333333', true: '#FF7F50' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: theme.switchTrackOff, true: theme.primary }}
+                thumbColor={theme.switchThumb}
               />
             </View>
 
             {/* Loop 108 Times */}
-            <View className="flex-row items-center justify-between p-4">
+            <View
+              style={{ borderBottomColor: theme.borderSubtle, borderBottomWidth: 1 }}
+              className="flex-row items-center justify-between p-4"
+            >
               <View className="flex-1 mr-3">
-                <Text className="text-white font-medium text-sm">
+                <Text style={{ color: theme.textPrimary }} className="font-medium text-sm">
                   108x Continuous Japa Loop
                 </Text>
-                <Text className="text-neutral-400 text-xs mt-0.5">
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
                   Repeat each mantra sacred 108 times
                 </Text>
               </View>
@@ -218,18 +381,18 @@ export default function SettingsScreen() {
                   }
                   setIsLooping(val);
                 }}
-                trackColor={{ false: '#333333', true: '#FFD700' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: theme.switchTrackOff, true: theme.goldBright }}
+                thumbColor={theme.switchThumb}
               />
             </View>
 
             {/* High Quality Audio */}
             <View className="flex-row items-center justify-between p-4">
               <View className="flex-1 mr-3">
-                <Text className="text-white font-medium text-sm">
+                <Text style={{ color: theme.textPrimary }} className="font-medium text-sm">
                   HD Vedic Sound Quality
                 </Text>
-                <Text className="text-neutral-400 text-xs mt-0.5">
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
                   High-resolution audio streaming for meditation
                 </Text>
               </View>
@@ -243,8 +406,8 @@ export default function SettingsScreen() {
                   }
                   setHighQualityAudio(val);
                 }}
-                trackColor={{ false: '#333333', true: '#FF7F50' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: theme.switchTrackOff, true: theme.primary }}
+                thumbColor={theme.switchThumb}
               />
             </View>
           </View>
@@ -252,26 +415,33 @@ export default function SettingsScreen() {
 
         {/* Sensory & Interaction */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
             Sensory Feedback
           </Text>
 
-          <View className="bg-[#1E1E1E] rounded-xl border border-neutral-800 divide-y divide-neutral-800">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="rounded-xl"
+          >
             {/* Haptic Feedback */}
             <View className="flex-row items-center justify-between p-4">
               <View className="flex-1 mr-3">
-                <Text className="text-white font-medium text-sm">
+                <Text style={{ color: theme.textPrimary }} className="font-medium text-sm">
                   Haptic Feedback
                 </Text>
-                <Text className="text-neutral-400 text-xs mt-0.5">
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
                   Tactile response on prayer, bell, and button presses
                 </Text>
               </View>
               <Switch
                 value={hapticsEnabled}
                 onValueChange={handleToggleHaptics}
-                trackColor={{ false: '#333333', true: '#FF7F50' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: theme.switchTrackOff, true: theme.primary }}
+                thumbColor={theme.switchThumb}
               />
             </View>
           </View>
@@ -279,56 +449,76 @@ export default function SettingsScreen() {
 
         {/* Devotional Palette Info */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
-            Devotional Color Palette
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
+            Devotional Color Palette ({theme.isDark ? 'Dark' : 'Light'})
           </Text>
 
-          <View className="bg-[#1E1E1E] rounded-xl border border-neutral-800 p-4 space-y-3">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+              gap: 10,
+            }}
+            className="rounded-xl p-4"
+          >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
-                <View className="w-5 h-5 rounded-full bg-[#FF7F50] mr-3 border border-neutral-600" />
-                <Text className="text-neutral-200 text-xs font-medium">
+                <View
+                  style={{ backgroundColor: theme.primary, borderColor: theme.border, borderWidth: 1 }}
+                  className="w-5 h-5 rounded-full mr-3"
+                />
+                <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
                   Primary (Saffron / Bhagwa)
                 </Text>
               </View>
-              <Text className="text-neutral-400 font-mono text-xs">#FF7F50</Text>
+              <Text style={{ color: theme.textMuted }} className="font-mono text-xs">{theme.primary}</Text>
             </View>
 
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
-                <View className="w-5 h-5 rounded-full bg-[#FFD700] mr-3 border border-neutral-600" />
-                <Text className="text-neutral-200 text-xs font-medium">
+                <View
+                  style={{ backgroundColor: theme.gold, borderColor: theme.border, borderWidth: 1 }}
+                  className="w-5 h-5 rounded-full mr-3"
+                />
+                <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
                   Accent Gold
                 </Text>
               </View>
-              <Text className="text-neutral-400 font-mono text-xs">#FFD700</Text>
+              <Text style={{ color: theme.textMuted }} className="font-mono text-xs">{theme.gold}</Text>
             </View>
 
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
-                <View className="w-5 h-5 rounded-full bg-[#121212] mr-3 border border-neutral-700" />
-                <Text className="text-neutral-200 text-xs font-medium">
-                  Background Dark
+                <View
+                  style={{ backgroundColor: theme.background, borderColor: theme.border, borderWidth: 1 }}
+                  className="w-5 h-5 rounded-full mr-3"
+                />
+                <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
+                  {theme.isDark ? 'Background Dark' : 'Background Chandan'}
                 </Text>
               </View>
-              <Text className="text-neutral-400 font-mono text-xs">#121212</Text>
+              <Text style={{ color: theme.textMuted }} className="font-mono text-xs">{theme.background}</Text>
             </View>
 
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
-                <View className="w-5 h-5 rounded-full bg-[#1E1E1E] mr-3 border border-neutral-700" />
-                <Text className="text-neutral-200 text-xs font-medium">
-                  Surface Dark
+                <View
+                  style={{ backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }}
+                  className="w-5 h-5 rounded-full mr-3"
+                />
+                <Text style={{ color: theme.textSecondary }} className="text-xs font-medium">
+                  {theme.isDark ? 'Surface Dark' : 'Surface Ivory'}
                 </Text>
               </View>
-              <Text className="text-neutral-400 font-mono text-xs">#1E1E1E</Text>
+              <Text style={{ color: theme.textMuted }} className="font-mono text-xs">{theme.surface}</Text>
             </View>
           </View>
         </View>
 
         {/* Social Channels */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
             Connect With Us
           </Text>
           <SocialLinksRow variant="cards" />
@@ -336,45 +526,59 @@ export default function SettingsScreen() {
 
         {/* App Updates (Automatic OTA) */}
         <View className="mb-6">
-          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+          <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
             App Updates
           </Text>
 
-          <View className="bg-[#1E1E1E] rounded-xl border border-neutral-800 p-4">
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="rounded-xl p-4"
+          >
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-neutral-400 text-xs">Auto-Updates</Text>
+              <Text style={{ color: theme.textMuted }} className="text-xs">Auto-Updates</Text>
               <View className="flex-row items-center">
-                <View className="w-2 h-2 rounded-full bg-emerald-400 mr-1.5" />
-                <Text className="text-emerald-400 font-semibold text-xs">Active</Text>
+                <View style={{ backgroundColor: theme.successText }} className="w-2 h-2 rounded-full mr-1.5" />
+                <Text style={{ color: theme.successText }} className="font-semibold text-xs">Active</Text>
               </View>
             </View>
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-neutral-400 text-xs">Channel</Text>
-              <Text className="text-neutral-200 font-mono text-xs">
+              <Text style={{ color: theme.textMuted }} className="text-xs">Channel</Text>
+              <Text style={{ color: theme.textSecondary }} className="font-mono text-xs">
                 {Updates.channel ?? (__DEV__ ? 'development' : 'production')}
               </Text>
             </View>
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-neutral-400 text-xs">Runtime Version</Text>
-              <Text className="text-neutral-200 font-mono text-xs">
+              <Text style={{ color: theme.textMuted }} className="text-xs">Runtime Version</Text>
+              <Text style={{ color: theme.textSecondary }} className="font-mono text-xs">
                 {Updates.runtimeVersion ?? '1.0.0'}
               </Text>
             </View>
-            <Text className="text-neutral-400 text-[11px] leading-relaxed">
+            <Text style={{ color: theme.textMuted }} className="text-[11px] leading-relaxed">
               Updates download and apply automatically in the background whenever a new version is published.
             </Text>
           </View>
         </View>
 
         {/* Shanti Mantra Footer */}
-        <View className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 items-center my-3">
-          <Text className="text-[#FFD700] font-serif text-sm text-center leading-relaxed">
+        <View
+          style={{
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="rounded-xl p-4 items-center my-3"
+        >
+          <Text style={{ color: theme.gold }} className="font-serif text-sm text-center leading-relaxed">
             ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः।{'\n'}
             सर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत्॥
           </Text>
-          <Text className="text-white font-bold text-sm mt-2 text-center leading-tight">
+          <Text style={{ color: theme.textPrimary }} className="font-bold text-sm mt-2 text-center leading-tight">
             Nirakaar{'\n'}
-            <Text className="text-[#FFD700] text-xs font-semibold">Bhaktimay • v1.0.0</Text>
+            <Text style={{ color: theme.gold }} className="text-xs font-semibold">Bhaktimay • v1.0.0</Text>
           </Text>
         </View>
       </ScrollView>

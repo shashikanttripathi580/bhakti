@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useCatalogStore } from '@/store/useCatalogStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
 
@@ -22,6 +23,7 @@ export default function AartiReaderScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying } = useAudioStore();
   const { aartis, stutis } = useCatalogStore();
+  const theme = useAppTheme();
 
   // Find target Aarti/Stuti from id or fallback to currentTrack or first deity
   const aartiData = useMemo(() => {
@@ -96,52 +98,83 @@ export default function AartiReaderScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#121212]" edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }} edges={['top', 'bottom']}>
       {/* Real-time Falling Flowers & Sacred Petals Shower Overlay */}
       <FlowerShowerOverlay />
 
       {/* Top Navigation Bar with Back Button, Title, and Font Resizers */}
-      <View className="flex-row items-center justify-between px-4 py-2.5 border-b border-neutral-900 bg-[#141414]">
+      <View
+        style={{
+          backgroundColor: theme.backgroundElevated,
+          borderBottomColor: theme.borderSubtle,
+          borderBottomWidth: 1,
+        }}
+        className="flex-row items-center justify-between px-4 py-2.5"
+      >
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 items-center justify-center active:bg-neutral-800"
+          style={{
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="w-10 h-10 rounded-full items-center justify-center"
           accessibilityLabel="Go Back"
         >
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={22} color={theme.textPrimary} />
         </TouchableOpacity>
 
         <View className="items-center flex-1 mx-2">
-          <Text numberOfLines={1} className="text-white font-bold text-sm tracking-wide">
+          <Text numberOfLines={1} style={{ color: theme.textPrimary }} className="font-bold text-sm tracking-wide">
             {aartiData.aartiTitle}
           </Text>
-          <Text className="text-[#FFD700] text-[10px] font-medium">
+          <Text style={{ color: theme.gold }} className="text-[10px] font-medium">
             सम्पूर्ण पाठ व आरती बोल
           </Text>
         </View>
 
         {/* Text Size Selectors (A- / A / A+) */}
-        <View className="flex-row items-center bg-neutral-900 rounded-full border border-neutral-800 p-0.5">
+        <View
+          style={{
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="flex-row items-center rounded-full p-0.5"
+        >
           <TouchableOpacity
             onPress={() => setFontSizeLevel('md')}
-            className={`px-2 py-1 rounded-full ${fontSizeLevel === 'md' ? 'bg-[#FF7F50]' : ''}`}
+            style={fontSizeLevel === 'md' ? { backgroundColor: theme.primary } : undefined}
+            className="px-2 py-1 rounded-full"
           >
-            <Text className={`text-xs font-bold ${fontSizeLevel === 'md' ? 'text-white' : 'text-neutral-400'}`}>
+            <Text
+              style={{ color: fontSizeLevel === 'md' ? '#FFFFFF' : theme.textMuted }}
+              className="text-xs font-bold"
+            >
               अ
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFontSizeLevel('lg')}
-            className={`px-2 py-1 rounded-full ${fontSizeLevel === 'lg' ? 'bg-[#FF7F50]' : ''}`}
+            style={fontSizeLevel === 'lg' ? { backgroundColor: theme.primary } : undefined}
+            className="px-2 py-1 rounded-full"
           >
-            <Text className={`text-sm font-bold ${fontSizeLevel === 'lg' ? 'text-white' : 'text-neutral-400'}`}>
+            <Text
+              style={{ color: fontSizeLevel === 'lg' ? '#FFFFFF' : theme.textMuted }}
+              className="text-sm font-bold"
+            >
               अ+
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFontSizeLevel('xl')}
-            className={`px-2 py-1 rounded-full ${fontSizeLevel === 'xl' ? 'bg-[#FF7F50]' : ''}`}
+            style={fontSizeLevel === 'xl' ? { backgroundColor: theme.primary } : undefined}
+            className="px-2 py-1 rounded-full"
           >
-            <Text className={`text-base font-bold ${fontSizeLevel === 'xl' ? 'text-white' : 'text-neutral-400'}`}>
+            <Text
+              style={{ color: fontSizeLevel === 'xl' ? '#FFFFFF' : theme.textMuted }}
+              className="text-base font-bold"
+            >
               अ++
             </Text>
           </TouchableOpacity>
@@ -161,13 +194,16 @@ export default function AartiReaderScreen() {
               height: SCREEN_WIDTH * 0.42,
               maxWidth: 170,
               maxHeight: 170,
+              backgroundColor: theme.surface,
+              borderColor: theme.goldBorder,
+              borderWidth: 2,
               elevation: 8,
-              shadowColor: '#FFD700',
+              shadowColor: theme.goldBright,
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.35,
               shadowRadius: 12,
             }}
-            className="rounded-3xl overflow-hidden border-2 border-[#FFD700]/50 bg-neutral-900 relative mb-3"
+            className="rounded-3xl overflow-hidden relative mb-3"
           >
             <Image
               source={aartiData.imageSource || { uri: aartiData.thumbnailUrl }}
@@ -179,7 +215,7 @@ export default function AartiReaderScreen() {
                 position: 'absolute',
                 top: 8,
                 left: 8,
-                backgroundColor: 'rgba(18, 18, 18, 0.8)',
+                backgroundColor: theme.mediaBadgeBg,
                 borderColor: 'rgba(255, 215, 0, 0.4)',
                 borderWidth: 1,
               }}
@@ -189,16 +225,23 @@ export default function AartiReaderScreen() {
             </View>
           </View>
 
-          <Text className="text-white font-extrabold text-2xl text-center tracking-tight">
+          <Text style={{ color: theme.textPrimary }} className="font-extrabold text-2xl text-center tracking-tight">
             {aartiData.deityName}
           </Text>
-          <Text className="text-[#FFD700] text-sm font-semibold mt-0.5 text-center">
+          <Text style={{ color: theme.gold }} className="text-sm font-semibold mt-0.5 text-center">
             {aartiData.title}
           </Text>
 
           {/* Sacred Mantra Preview Pill */}
-          <View className="mt-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30">
-            <Text className="text-[#FFD700] text-xs font-serif italic text-center">
+          <View
+            style={{
+              backgroundColor: theme.goldSoft,
+              borderColor: theme.goldBorder,
+              borderWidth: 1,
+            }}
+            className="mt-2.5 px-3.5 py-1.5 rounded-full"
+          >
+            <Text style={{ color: theme.gold }} className="text-xs font-serif italic text-center">
               ॥ {aartiData.mantraPreview} ॥
             </Text>
           </View>
@@ -206,30 +249,38 @@ export default function AartiReaderScreen() {
 
         {/* Listen Along with Sung Audio Quick Bar */}
         <View
-          style={{ elevation: 4 }}
-          className="w-full bg-[#1A1A1A] border border-neutral-800 rounded-2xl p-3.5 mb-6 flex-row items-center justify-between"
+          style={{
+            elevation: 4,
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="w-full rounded-2xl p-3.5 mb-6 flex-row items-center justify-between"
         >
           <View className="flex-row items-center flex-1 mr-2">
             <TouchableOpacity
               onPress={handleToggleAudio}
-              style={{ elevation: 3 }}
-              className={`w-11 h-11 rounded-full items-center justify-center mr-3 ${
-                isCurrentAudioPlaying ? 'bg-[#FF7F50]' : 'bg-neutral-800 border border-neutral-700'
-              }`}
+              style={{
+                elevation: 3,
+                backgroundColor: isCurrentAudioPlaying ? theme.primary : theme.surfaceSubtle,
+                borderColor: isCurrentAudioPlaying ? theme.primaryBorder : theme.border,
+                borderWidth: 1,
+              }}
+              className="w-11 h-11 rounded-full items-center justify-center mr-3"
             >
               <Ionicons
                 name={isCurrentAudioPlaying ? 'pause' : 'play'}
                 size={20}
-                color="#FFFFFF"
+                color={isCurrentAudioPlaying ? '#FFFFFF' : theme.textPrimary}
                 style={{ marginLeft: isCurrentAudioPlaying ? 0 : 2 }}
               />
             </TouchableOpacity>
 
             <View className="flex-1">
-              <Text className="text-white font-bold text-xs">
+              <Text style={{ color: theme.textPrimary }} className="font-bold text-xs">
                 {isCurrentAudioPlaying ? 'पावन धुन बज रही है 🎵' : 'आरती धुन बजाएं (Play Music)'}
               </Text>
-              <Text className="text-neutral-400 text-[11px] mt-0.5">
+              <Text style={{ color: theme.textMuted }} className="text-[11px] mt-0.5">
                 {isCurrentAudioPlaying ? 'धुन सुनते हुए साथ में पाठ करें' : 'संगीत के साथ गाने हेतु टैप करें'}
               </Text>
             </View>
@@ -238,23 +289,36 @@ export default function AartiReaderScreen() {
           {/* Sing Along Repetition Counter */}
           <TouchableOpacity
             onPress={handleIncrementRecite}
-            className="bg-neutral-900 border border-neutral-700 px-3 py-1.5 rounded-xl items-center"
+            style={{
+              backgroundColor: theme.surfaceSubtle,
+              borderColor: theme.border,
+              borderWidth: 1,
+            }}
+            className="px-3 py-1.5 rounded-xl items-center"
           >
-            <Text className="text-neutral-400 text-[10px] font-medium">पाठ गिनती</Text>
-            <Text className="text-[#FF7F50] text-xs font-bold">{singAlongCount} बार</Text>
+            <Text style={{ color: theme.textMuted }} className="text-[10px] font-medium">पाठ गिनती</Text>
+            <Text style={{ color: theme.primary }} className="text-xs font-bold">{singAlongCount} बार</Text>
           </TouchableOpacity>
         </View>
 
         {/* Written Aarti Lyrics Content (User reads & sings) */}
         <View
-          style={{ elevation: 2 }}
-          className="w-full bg-[#1A1A1A] border border-neutral-800/80 rounded-3xl p-5 mb-5"
+          style={{
+            elevation: 2,
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+          }}
+          className="w-full rounded-3xl p-5 mb-5"
         >
-          <View className="items-center mb-4 pb-3 border-b border-neutral-800/60">
-            <Text className="text-[#FF7F50] text-xs font-bold uppercase tracking-widest">
+          <View
+            style={{ borderBottomColor: theme.borderSubtle, borderBottomWidth: 1 }}
+            className="items-center mb-4 pb-3"
+          >
+            <Text style={{ color: theme.primary }} className="text-xs font-bold uppercase tracking-widest">
               📜 सम्पूर्ण आरती के पावन बोल
             </Text>
-            <Text className="text-neutral-400 text-[11px] mt-0.5">
+            <Text style={{ color: theme.textMuted }} className="text-[11px] mt-0.5">
               भक्तिभाव से पाठ करें अथवा लयबद्ध होकर गाएं
             </Text>
           </View>
@@ -279,21 +343,26 @@ export default function AartiReaderScreen() {
               return (
                 <View
                   key={index}
-                  className={`w-full py-1.5 px-2 my-0.5 rounded-xl items-center ${
-                    isRefrain ? 'bg-[#241A14]/70 border border-[#FF7F50]/20' : ''
-                  }`}
+                  style={
+                    isRefrain
+                      ? {
+                          backgroundColor: theme.refrainBg,
+                          borderColor: theme.primaryBorder,
+                          borderWidth: 1,
+                        }
+                      : undefined
+                  }
+                  className="w-full py-1.5 px-2 my-0.5 rounded-xl items-center"
                 >
                   <Text
                     style={{
                       fontSize: isRefrain ? fontConfig.refrain : fontConfig.verse,
                       lineHeight: fontConfig.leading,
                       textAlign: 'center',
+                      color: isRefrain ? theme.gold : theme.textPrimary,
+                      fontWeight: isRefrain ? '700' : '500',
                     }}
-                    className={`font-serif tracking-wide ${
-                      isRefrain
-                        ? 'text-[#FFD700] font-bold'
-                        : 'text-neutral-100 font-medium'
-                    }`}
+                    className="font-serif tracking-wide"
                   >
                     {verse}
                   </Text>
@@ -303,11 +372,14 @@ export default function AartiReaderScreen() {
           </View>
 
           {/* Shanti Blessing & Aarti Concluding Stanza */}
-          <View className="mt-6 pt-4 border-t border-neutral-800/80 items-center">
-            <Text className="text-[#FFD700] text-xs font-serif text-center font-bold">
+          <View
+            style={{ borderTopColor: theme.borderSubtle, borderTopWidth: 1 }}
+            className="mt-6 pt-4 items-center"
+          >
+            <Text style={{ color: theme.gold }} className="text-xs font-serif text-center font-bold">
               ॥ इति {aartiData.aartiTitle} सम्पूर्णम् ॥
             </Text>
-            <Text className="text-neutral-400 text-[11px] mt-1 text-center font-serif italic">
+            <Text style={{ color: theme.textMuted }} className="text-[11px] mt-1 text-center font-serif italic">
               {aartiData.blessing}
             </Text>
           </View>
@@ -321,10 +393,10 @@ export default function AartiReaderScreen() {
 
         {/* Concluding Mangalam Mantra */}
         <View className="items-center my-4">
-          <Text className="text-[#FF7F50] text-xs font-serif text-center">
+          <Text style={{ color: theme.primary }} className="text-xs font-serif text-center">
             कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम्।
           </Text>
-          <Text className="text-[#FF7F50] text-xs font-serif text-center mt-0.5">
+          <Text style={{ color: theme.primary }} className="text-xs font-serif text-center mt-0.5">
             सदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि॥
           </Text>
         </View>
