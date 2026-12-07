@@ -159,7 +159,7 @@ export default function PlayerModalScreen() {
                 currentTrack?.imageSource || {
                   uri:
                     currentTrack?.thumbnailUrl ||
-                    'https://images.unsplash.com/photo-1545239351-ef35f43d514b?w=600&auto=format&fit=crop&q=80',
+                    'https://bhakti-media-ekq.pages.dev/images/deities/ganesha.jpg',
                 }
               }
               className="w-full h-full"
