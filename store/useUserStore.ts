@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
 import { create } from 'zustand';
-import { File, Paths } from 'expo-file-system';
 
 export interface UserProfile {
   name: string;
@@ -13,7 +12,7 @@ export interface UserProfile {
 export interface UserStore {
   user: UserProfile | null;
   isHydrated: boolean;
-  hydrateUser: () => void;
+  hydrateUser: () => Promise<void>;
   signInWithName: (name: string) => boolean;
   signInWithGoogleUser: (payload: {
     name: string;
@@ -27,32 +26,17 @@ export interface UserStore {
 const STORAGE_KEY = 'nirakaar_bhaktimay_user_v1';
 const PROFILE_FILENAME = 'nirakaar-user-profile.json';
 
-function readStoredProfile(): UserProfile | null {
+function getLegacyFileSystem(): typeof import('expo-file-system/legacy') | null {
   try {
-    if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as Partial<UserProfile>;
-        if (parsed && typeof parsed.name === 'string' && parsed.name.trim().length > 0) {
-          return {
-            name: parsed.name.trim(),
-            email: parsed.email,
-            photoUrl: parsed.photoUrl,
-            authProvider: parsed.authProvider === 'google' ? 'google' : 'name',
-            signedInAt: typeof parsed.signedInAt === 'number' ? parsed.signedInAt : Date.now(),
-          };
-        }
-      }
-      return null;
-    }
+    return require('expo-file-system/legacy') as typeof import('expo-file-system/legacy');
+  } catch {
+    return null;
+  }
+}
 
-    const file = new File(Paths.document, PROFILE_FILENAME);
-    if (!file.exists) {
-      return null;
-    }
-    const raw = file.textSync();
-    if (!raw) return null;
+function parseStoredProfile(raw: string | null): UserProfile | null {
+  if (!raw) return null;
+  try {
     const parsed = JSON.parse(raw) as Partial<UserProfile>;
     if (parsed && typeof parsed.name === 'string' && parsed.name.trim().length > 0) {
       return {
@@ -64,12 +48,39 @@ function readStoredProfile(): UserProfile | null {
       };
     }
   } catch {
-    // Return null cleanly if storage is empty or corrupted
+    // Ignore malformed JSON
   }
   return null;
 }
 
-function writeStoredProfile(profile: UserProfile | null): void {
+async function readStoredProfileAsync(): Promise<UserProfile | null> {
+  try {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return parseStoredProfile(window.localStorage.getItem(STORAGE_KEY));
+      }
+      return null;
+    }
+
+    const fs = getLegacyFileSystem();
+    if (!fs || !fs.documentDirectory) {
+      return null;
+    }
+
+    const uri = `${fs.documentDirectory}${PROFILE_FILENAME}`;
+    const info = await fs.getInfoAsync(uri);
+    if (!info.exists) {
+      return null;
+    }
+
+    const raw = await fs.readAsStringAsync(uri);
+    return parseStoredProfile(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function writeStoredProfileAsync(profile: UserProfile | null): Promise<void> {
   try {
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -82,18 +93,18 @@ function writeStoredProfile(profile: UserProfile | null): void {
       return;
     }
 
-    const file = new File(Paths.document, PROFILE_FILENAME);
-    if (!profile) {
-      if (file.exists) {
-        file.delete();
-      }
+    const fs = getLegacyFileSystem();
+    if (!fs || !fs.documentDirectory) {
       return;
     }
 
-    if (!file.exists) {
-      file.create({ intermediates: true, overwrite: true });
+    const uri = `${fs.documentDirectory}${PROFILE_FILENAME}`;
+    if (!profile) {
+      await fs.deleteAsync(uri, { idempotent: true });
+      return;
     }
-    file.write(JSON.stringify(profile));
+
+    await fs.writeAsStringAsync(uri, JSON.stringify(profile));
   } catch {
     // Ignore storage write errors gracefully
   }
@@ -103,10 +114,12 @@ export const useUserStore = create<UserStore>((set, get) => ({
   user: null,
   isHydrated: false,
 
-  hydrateUser: () => {
+  hydrateUser: async () => {
     if (get().isHydrated) return;
-    const existing = readStoredProfile();
-    set({ user: existing, isHydrated: true });
+    const existing = await readStoredProfileAsync();
+    // Preserve any immediate sign-in that completed while reading disk
+    const current = get().user;
+    set({ user: current ?? existing, isHydrated: true });
   },
 
   signInWithName: (rawName: string) => {
@@ -117,8 +130,8 @@ export const useUserStore = create<UserStore>((set, get) => ({
       authProvider: 'name',
       signedInAt: Date.now(),
     };
-    writeStoredProfile(profile);
     set({ user: profile, isHydrated: true });
+    void writeStoredProfileAsync(profile);
     return true;
   },
 
@@ -131,8 +144,8 @@ export const useUserStore = create<UserStore>((set, get) => ({
       authProvider: 'google',
       signedInAt: Date.now(),
     };
-    writeStoredProfile(profile);
     set({ user: profile, isHydrated: true });
+    void writeStoredProfileAsync(profile);
   },
 
   updateDisplayName: (rawName: string) => {
@@ -143,13 +156,13 @@ export const useUserStore = create<UserStore>((set, get) => ({
       ...current,
       name: clean,
     };
-    writeStoredProfile(updated);
     set({ user: updated });
+    void writeStoredProfileAsync(updated);
     return true;
   },
 
   signOut: () => {
-    writeStoredProfile(null);
     set({ user: null, isHydrated: true });
+    void writeStoredProfileAsync(null);
   },
 }));

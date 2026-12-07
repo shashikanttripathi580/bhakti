@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
+  ScrollView,
   Keyboard,
+  StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -15,8 +14,9 @@ import { useUserStore } from '@/store/useUserStore';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 /**
- * First-install / signed-out onboarding popup asking the user for their name
+ * First-install / signed-out onboarding overlay asking the user for their name
  * to begin, with Google Auth directly below as an alternative sign-in option.
+ * Uses an in-tree overlay instead of native <Modal> for rock-solid Android Fabric stability.
  */
 export const WelcomeAuthModal: React.FC = () => {
   const { user, isHydrated, signInWithName } = useUserStore();
@@ -25,11 +25,11 @@ export const WelcomeAuthModal: React.FC = () => {
   const [errorText, setErrorText] = useState<string | null>(null);
   const [isFocused, setIsFocused] = useState(false);
 
-  // Wait for OmLaunchLoader fade-out on initial launch before showing the welcome popup
+  // Wait for OmLaunchLoader fade-out before showing the welcome card
   useEffect(() => {
     const timer = setTimeout(() => {
       setStartupSettled(true);
-    }, 1550);
+    }, 1750);
     return () => clearTimeout(timer);
   }, []);
 
@@ -60,73 +60,39 @@ export const WelcomeAuthModal: React.FC = () => {
   }
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={() => {}}
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1 justify-center items-center px-5"
-        style={{ backgroundColor: 'rgba(10, 10, 10, 0.88)' }}
+    <View style={[StyleSheet.absoluteFill, styles.backdrop]}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View
-          className="w-full max-w-md rounded-3xl bg-[#181818] p-6"
-          style={{
-            borderWidth: 1.5,
-            borderColor: 'rgba(255, 215, 0, 0.35)',
-            elevation: 16,
-            shadowColor: '#FFD700',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.25,
-            shadowRadius: 16,
-          }}
-        >
+        <View style={styles.card}>
           {/* Sacred Emblem & Stacked Brand */}
-          <View className="items-center mb-5">
-            <View
-              style={{
-                width: 62,
-                height: 62,
-                borderRadius: 31,
-                backgroundColor: '#1E1410',
-                borderWidth: 2,
-                borderColor: '#FFD700',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 10,
-              }}
-            >
-              <Text className="text-[#FFD700] text-3xl font-bold leading-none">ॐ</Text>
+          <View style={styles.headerBlock}>
+            <View style={styles.omBadge}>
+              <Text style={styles.omSymbol}>ॐ</Text>
             </View>
-            <Text className="text-white text-2xl font-extrabold tracking-tight leading-tight">
-              Nirakaar
-            </Text>
-            <Text className="text-[#FFD700] text-lg font-bold tracking-wide leading-tight mb-2">
-              Bhaktimay
-            </Text>
-            <Text className="text-white text-base font-bold text-center">
-              पावन स्वागत है 🙏
-            </Text>
-            <Text className="text-neutral-400 text-xs text-center mt-1 leading-relaxed">
+            <Text style={styles.brandTop}>Nirakaar</Text>
+            <Text style={styles.brandBottom}>Bhaktimay</Text>
+            <Text style={styles.welcomeTitle}>पावन स्वागत है 🙏</Text>
+            <Text style={styles.welcomeSubtitle}>
               भक्ति यात्रा शुरू करने के लिए अपना शुभ नाम लिखें या Google से जुड़ें
             </Text>
           </View>
 
           {/* Name Input */}
-          <View className="mb-3">
+          <View style={styles.inputSection}>
             <View
-              className="flex-row items-center bg-[#121212] rounded-2xl px-4 py-3"
-              style={{
-                borderWidth: 1.2,
-                borderColor: errorText
-                  ? '#EF4444'
-                  : isFocused || nameInput.length > 0
-                    ? '#FFD700'
-                    : '#2E2E2E',
-              }}
+              style={[
+                styles.inputBox,
+                {
+                  borderColor: errorText
+                    ? '#EF4444'
+                    : isFocused || nameInput.length > 0
+                      ? '#FFD700'
+                      : '#2E2E2E',
+                },
+              ]}
             >
               <Ionicons
                 name="person-outline"
@@ -147,49 +113,165 @@ export const WelcomeAuthModal: React.FC = () => {
                 returnKeyType="done"
                 autoCapitalize="words"
                 maxLength={40}
-                className="flex-1 text-white text-sm ml-2.5 py-0.5"
+                style={styles.textInput}
                 accessibilityLabel="Enter your name"
               />
             </View>
-            {errorText ? (
-              <Text className="text-red-400 text-xs mt-1.5 ml-1">{errorText}</Text>
-            ) : null}
+            {errorText ? <Text style={styles.errorText}>{errorText}</Text> : null}
           </View>
 
           {/* Primary Start Button */}
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleSubmitName}
-            className="w-full py-3.5 rounded-2xl bg-[#FF7F50] flex-row items-center justify-center"
-            style={{
-              elevation: 4,
-              shadowColor: '#FF7F50',
-              shadowOffset: { width: 0, height: 3 },
-              shadowOpacity: 0.35,
-              shadowRadius: 8,
-            }}
+            style={styles.startButton}
             accessibilityRole="button"
             accessibilityLabel="Start with name"
           >
-            <Text className="text-white text-sm font-extrabold mr-1.5">
-              प्रवेश करें • Start Devotion
-            </Text>
+            <Text style={styles.startButtonText}>प्रवेश करें • Start Devotion</Text>
             <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
           </TouchableOpacity>
 
           {/* Divider */}
-          <View className="flex-row items-center my-4">
-            <View className="flex-1 h-[1px] bg-neutral-800" />
-            <Text className="text-neutral-500 text-[11px] font-semibold mx-3">
-              या / OR
-            </Text>
-            <View className="flex-1 h-[1px] bg-neutral-800" />
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>या / OR</Text>
+            <View style={styles.dividerLine} />
           </View>
 
           {/* Google Sign-In Below */}
           <GoogleSignInButton label="Continue with Google" />
         </View>
-      </KeyboardAvoidingView>
-    </Modal>
+      </ScrollView>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  backdrop: {
+    backgroundColor: 'rgba(10, 10, 10, 0.9)',
+    zIndex: 9998,
+    elevation: 9998,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    borderRadius: 24,
+    backgroundColor: '#181818',
+    padding: 24,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 215, 0, 0.35)',
+    elevation: 16,
+  },
+  headerBlock: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  omBadge: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: '#1E1410',
+    borderWidth: 2,
+    borderColor: '#FFD700',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  omSymbol: {
+    color: '#FFD700',
+    fontSize: 30,
+    fontWeight: '700',
+    includeFontPadding: false,
+  },
+  brandTop: {
+    color: '#FFFFFF',
+    fontSize: 26,
+    fontWeight: '800',
+    lineHeight: 30,
+  },
+  brandBottom: {
+    color: '#FFD700',
+    fontSize: 18,
+    fontWeight: '700',
+    lineHeight: 24,
+    marginBottom: 8,
+  },
+  welcomeTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  welcomeSubtitle: {
+    color: '#A3A3A3',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 4,
+    lineHeight: 18,
+  },
+  inputSection: {
+    marginBottom: 12,
+  },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#121212',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderWidth: 1.2,
+  },
+  textInput: {
+    flex: 1,
+    color: '#FFFFFF',
+    fontSize: 14,
+    marginLeft: 10,
+    paddingVertical: 2,
+  },
+  errorText: {
+    color: '#F87171',
+    fontSize: 12,
+    marginTop: 6,
+    marginLeft: 4,
+  },
+  startButton: {
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 16,
+    backgroundColor: '#FF7F50',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+  },
+  startButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    marginRight: 6,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#262626',
+  },
+  dividerText: {
+    color: '#737373',
+    fontSize: 11,
+    fontWeight: '600',
+    marginHorizontal: 12,
+  },
+});

@@ -1,9 +1,8 @@
 import '../global.css';
 import React, { useEffect } from 'react';
-import { LogBox } from 'react-native';
+import { LogBox, View, Text, TouchableOpacity } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -21,53 +20,117 @@ LogBox.ignoreLogs([
   'expo-av',
 ]);
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: '#121212',
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+          }}
+        >
+          <Text style={{ color: '#FFD700', fontSize: 36, marginBottom: 12 }}>ॐ</Text>
+          <Text
+            style={{
+              color: '#FFFFFF',
+              fontSize: 18,
+              fontWeight: '700',
+              textAlign: 'center',
+              marginBottom: 8,
+            }}
+          >
+            Nirakaar Bhaktimay
+          </Text>
+          <Text
+            style={{
+              color: '#A3A3A3',
+              fontSize: 12,
+              textAlign: 'center',
+              marginBottom: 20,
+            }}
+          >
+            {this.state.message}
+          </Text>
+          <TouchableOpacity
+            onPress={() => this.setState({ hasError: false, message: '' })}
+            style={{
+              backgroundColor: '#FF7F50',
+              paddingHorizontal: 20,
+              paddingVertical: 10,
+              borderRadius: 12,
+            }}
+          >
+            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>
+              Retry
+            </Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function RootLayout() {
   // Global audio engine controller for background audio and store sync
   useAudioController();
-  // Check and apply Expo OTA updates automatically in release builds
+  // Check and download Expo OTA updates silently in release builds
   useOtaUpdates();
-
-  // Hand off seamlessly from native Om splash to animated OmLaunchLoader on mount
-  useEffect(() => {
-    void SplashScreen.hideAsync().catch(() => {});
-  }, []);
 
   // Hydrate stored user name/profile and fetch remote song/lyrics catalog
   useEffect(() => {
-    useUserStore.getState().hydrateUser();
+    void useUserStore.getState().hydrateUser();
     void useCatalogStore.getState().fetchCatalog();
   }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#121212' }}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: '#121212' },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="player"
-            options={{
-              presentation: 'modal',
+        <AppErrorBoundary>
+          <StatusBar style="light" />
+          <Stack
+            screenOptions={{
               headerShown: false,
-              animation: 'slide_from_bottom',
+              contentStyle: { backgroundColor: '#121212' },
             }}
-          />
-          <Stack.Screen
-            name="aarti-reader"
-            options={{
-              presentation: 'card',
-              headerShown: false,
-              animation: 'slide_from_right',
-            }}
-          />
-        </Stack>
-        <OmLaunchLoader />
-        <WelcomeAuthModal />
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="player"
+              options={{
+                presentation: 'modal',
+                headerShown: false,
+                animation: 'slide_from_bottom',
+              }}
+            />
+            <Stack.Screen
+              name="aarti-reader"
+              options={{
+                presentation: 'card',
+                headerShown: false,
+                animation: 'slide_from_right',
+              }}
+            />
+          </Stack>
+          <OmLaunchLoader />
+          <WelcomeAuthModal />
+        </AppErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
