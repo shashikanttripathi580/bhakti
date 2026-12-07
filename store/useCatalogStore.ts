@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { CATALOG_URL } from '@/constants/catalogConfig';
 import { DEITY_AARTIS, DeityCardItem } from '@/constants/deitiesData';
 import { DEFAULT_MANTRAS } from '@/constants/mantrasData';
+import { DEFAULT_STUTIS } from '@/constants/stutisData';
 import { Track } from '@/store/useAudioStore';
 
 interface RemoteAartiPayload {
@@ -30,11 +31,13 @@ interface RemoteMantraPayload {
 interface RemoteCatalogPayload {
   aartis?: RemoteAartiPayload[];
   mantras?: RemoteMantraPayload[];
+  stutis?: RemoteAartiPayload[];
 }
 
 export interface CatalogStore {
   aartis: DeityCardItem[];
   mantras: Track[];
+  stutis: DeityCardItem[];
   source: 'local' | 'remote';
   isLoading: boolean;
   error: string | null;
@@ -44,8 +47,12 @@ export interface CatalogStore {
 
 const REQUEST_TIMEOUT_MS = 8000;
 
-function mapRemoteAarti(item: RemoteAartiPayload): DeityCardItem {
-  const localMatch = DEITY_AARTIS.find((a) => a.id === item.id);
+function mapRemoteDeityCard(
+  item: RemoteAartiPayload,
+  fallbackList: DeityCardItem[],
+  defaultType: string
+): DeityCardItem {
+  const localMatch = fallbackList.find((a) => a.id === item.id);
   const remoteImage = item.thumbnailUrl ? { uri: item.thumbnailUrl } : undefined;
   return {
     id: item.id,
@@ -53,7 +60,7 @@ function mapRemoteAarti(item: RemoteAartiPayload): DeityCardItem {
     deityName: item.deityName,
     aartiTitle: item.aartiTitle,
     tagline: item.tagline,
-    type: item.type ?? localMatch?.type ?? 'आरती',
+    type: item.type ?? localMatch?.type ?? defaultType,
     url: item.url,
     thumbnailUrl: item.thumbnailUrl,
     imageSource: remoteImage ?? localMatch?.imageSource,
@@ -82,6 +89,7 @@ function mapRemoteMantra(item: RemoteMantraPayload): Track {
 export const useCatalogStore = create<CatalogStore>((set, get) => ({
   aartis: DEITY_AARTIS,
   mantras: DEFAULT_MANTRAS,
+  stutis: DEFAULT_STUTIS,
   source: 'local',
   isLoading: false,
   error: null,
@@ -112,16 +120,25 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
       const data = (await response.json()) as RemoteCatalogPayload;
       const nextAartis =
         Array.isArray(data.aartis) && data.aartis.length > 0
-          ? data.aartis.filter((a) => a && a.id && a.title && a.url).map(mapRemoteAarti)
+          ? data.aartis
+              .filter((a) => a && a.id && a.title && a.url)
+              .map((a) => mapRemoteDeityCard(a, DEITY_AARTIS, 'आरती'))
           : DEITY_AARTIS;
       const nextMantras =
         Array.isArray(data.mantras) && data.mantras.length > 0
           ? data.mantras.filter((m) => m && m.id && m.title && m.url).map(mapRemoteMantra)
           : DEFAULT_MANTRAS;
+      const nextStutis =
+        Array.isArray(data.stutis) && data.stutis.length > 0
+          ? data.stutis
+              .filter((s) => s && s.id && s.title && s.url)
+              .map((s) => mapRemoteDeityCard(s, DEFAULT_STUTIS, 'स्तुति'))
+          : DEFAULT_STUTIS;
 
       set({
         aartis: nextAartis,
         mantras: nextMantras,
+        stutis: nextStutis,
         source: 'remote',
         isLoading: false,
         error: null,

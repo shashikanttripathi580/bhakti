@@ -30,7 +30,7 @@ import { Ionicons } from '@expo/vector-icons';
 export default function HomeScreen() {
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying, setPlaylist } =
     useAudioStore();
-  const { aartis, mantras, error, fetchCatalog } = useCatalogStore();
+  const { aartis, mantras, stutis, error, fetchCatalog } = useCatalogStore();
   const { width: windowWidth } = useWindowDimensions();
 
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -49,12 +49,12 @@ export default function HomeScreen() {
   }, [windowWidth]);
 
   React.useEffect(() => {
-    setPlaylist([...aartis, ...mantras]);
-  }, [aartis, mantras, setPlaylist]);
+    setPlaylist([...aartis, ...mantras, ...stutis]);
+  }, [aartis, mantras, stutis, setPlaylist]);
 
   const categories = React.useMemo(
-    () => getAvailableCategories(aartis, mantras),
-    [aartis, mantras]
+    () => getAvailableCategories(aartis, mantras, stutis),
+    [aartis, mantras, stutis]
   );
 
   const filteredAartis = React.useMemo(
@@ -67,8 +67,13 @@ export default function HomeScreen() {
     [mantras, selectedCategory, searchQuery]
   );
 
+  const filteredStutis = React.useMemo(
+    () => filterCatalogItems(stutis, 'stuti', selectedCategory, searchQuery),
+    [stutis, selectedCategory, searchQuery]
+  );
+
   const hasActiveFilter = selectedCategory !== 'all' || searchQuery.trim().length > 0;
-  const totalMatches = filteredAartis.length + filteredMantras.length;
+  const totalMatches = filteredAartis.length + filteredMantras.length + filteredStutis.length;
 
   const handleRefresh = React.useCallback(async () => {
     try {
@@ -547,6 +552,46 @@ export default function HomeScreen() {
 
             <FlatList
               data={filteredAartis}
+              renderItem={renderDeityCard}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingRight: 16 }}
+            />
+          </View>
+        )}
+
+        {/* Pawan Stuti & Shloka Vandana Section */}
+        {filteredStutis.length > 0 && (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-1.5">
+              <View className="flex-row items-center">
+                <Text className="text-xl mr-2">🪷</Text>
+                <Text className="text-xl font-bold text-white tracking-wide">
+                  पावन स्तुति व श्लोक
+                </Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: 'rgba(255, 215, 0, 0.14)',
+                  borderColor: 'rgba(255, 215, 0, 0.35)',
+                }}
+                className="px-2.5 py-0.5 rounded-full border"
+              >
+                <Text className="text-[#FFD700] text-[10px] font-bold">SHLOKA & STUTI</Text>
+              </View>
+            </View>
+            <View className="flex-row items-center justify-between mb-3.5">
+              <Text className="text-neutral-400 text-xs flex-1 mr-2 leading-relaxed">
+                दिव्य वंदना, ध्यान श्लोक एवं अर्थ सहित स्तुति पाठ
+              </Text>
+              <Text className="text-neutral-400 text-xs font-medium">
+                Swipe to explore →
+              </Text>
+            </View>
+
+            <FlatList
+              data={filteredStutis}
               renderItem={renderDeityCard}
               keyExtractor={(item) => item.id}
               horizontal

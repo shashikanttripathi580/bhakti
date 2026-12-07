@@ -51,4 +51,18 @@ export const DEFAULT_MANTRAS: Track[] = [
       'कंचन बरन बिराज सुबेसा। कानन कुंडल कुंचित केसा॥',
     ],
   },
+  {
+    id: '4',
+    title: 'ॐ नमः शिवाय',
+    type: 'पंचाक्षरी शिव मंत्र',
+    url: 'https://bhakti-media-ekq.pages.dev/audio/om_namah_shivaya.mp3',
+    thumbnailUrl: 'https://bhakti-media-ekq.pages.dev/images/mantras/om_namah_shivaya.jpg',
+    lyrics: [
+      '॥ श्री शिव पंचाक्षरी मंत्र ॥',
+      'ॐ नमः शिवाय॥',
+      '',
+      '【भावार्थ】:',
+      'मैं परम कल्याणकारी, सृष्टि के आधार, देवाधिदेव भगवान शिव को श्रद्धापूर्वक नमन करता हूँ। यह पावन पंचाक्षरी महामंत्र मन को शांति, सकारात्मक ऊर्जा और आध्यात्मिक शक्ति प्रदान करता है।',
+    ],
+  },
 ];

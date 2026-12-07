@@ -11,8 +11,11 @@ export interface CategoryOption {
 const BILINGUAL_ALIASES: Record<string, string[]> = {
   ganesh: ['गणेश', 'ganesha', 'vighnaharta'],
   ganesha: ['गणेश', 'ganesh'],
-  shiv: ['शिव', 'shiva', 'mahadev', 'bholenath', 'महादेव', 'भोलेनाथ', 'ओंकारा'],
-  shiva: ['शिव', 'shiv', 'mahadev', 'महादेव'],
+  shiv: ['शिव', 'shiva', 'mahadev', 'bholenath', 'महादेव', 'भोलेनाथ', 'ओंकारा', 'शिवाय'],
+  shiva: ['शिव', 'shiv', 'mahadev', 'महादेव', 'शिवाय'],
+  shivaya: ['शिवाय', 'शिव', 'shiva', 'नमः'],
+  namah: ['नमः', 'शिवाय', 'ॐ'],
+  om: ['ॐ', 'ओम'],
   mahadev: ['महादेव', 'शिव', 'shiva'],
   hanuman: ['हनुमान', 'bajrang', 'अंजनि', 'पवनसुत', 'maruti'],
   ram: ['राम', 'rama', 'raghunath', 'रामचंद्र'],
@@ -22,7 +25,10 @@ const BILINGUAL_ALIASES: Record<string, string[]> = {
   ambe: ['अम्बे', 'दुर्गा', 'durga'],
   gayatri: ['गायत्री', 'vedic', 'भूर्भुवः'],
   mrityunjaya: ['मृत्युंजय', 'त्र्यम्बकं', 'shiva', 'शिव'],
-  chalisa: ['चालीसा', 'stuti', 'स्तुति', 'दोहा', 'चौपाई'],
+  chalisa: ['चालीसा', 'stuti', 'स्तुति', 'दोहा', 'चौपाई', 'श्लोक', 'वंदना', 'shloka', 'vandana'],
+  stuti: ['स्तुति', 'श्लोक', 'वंदना', 'stuti', 'shloka', 'vandana', 'रामाय', 'रामभद्राय'],
+  shloka: ['श्लोक', 'स्तुति', 'वंदना', 'shloka', 'stuti', 'रामाय'],
+  vandana: ['वंदना', 'स्तुति', 'vandana', 'stuti', 'रामाय'],
   aarti: ['आरती', 'arti'],
   arti: ['आरती', 'aarti'],
   mantra: ['मंत्र', 'chanting', 'जाप'],
@@ -68,7 +74,7 @@ export function matchesSearchQuery(item: Track | DeityCardItem, query: string): 
 
 function classifyTrackCategories(
   item: Track | DeityCardItem,
-  defaultKind: 'aarti' | 'mantra'
+  defaultKind: 'aarti' | 'mantra' | 'stuti'
 ): Set<HomeCategoryId> {
   const categories = new Set<HomeCategoryId>(['all']);
   const metaText = `${item.title} ${item.aartiTitle ?? ''} ${item.type ?? ''}`.toLowerCase();
@@ -84,12 +90,17 @@ function classifyTrackCategories(
     categories.add('mantra');
   }
   if (
+    defaultKind === 'stuti' ||
     metaText.includes('चालीसा') ||
     metaText.includes('chalisa') ||
     metaText.includes('स्तुति') ||
     metaText.includes('stuti') ||
     metaText.includes('stotra') ||
-    metaText.includes('स्तोत्र')
+    metaText.includes('स्तोत्र') ||
+    metaText.includes('श्लोक') ||
+    metaText.includes('shloka') ||
+    metaText.includes('वंदना') ||
+    metaText.includes('vandana')
   ) {
     categories.add('chalisa');
   }
@@ -98,7 +109,7 @@ function classifyTrackCategories(
   }
 
   if (categories.size === 1) {
-    categories.add(defaultKind);
+    categories.add(defaultKind === 'stuti' ? 'chalisa' : defaultKind);
   }
 
   return categories;
@@ -106,7 +117,8 @@ function classifyTrackCategories(
 
 export function getAvailableCategories(
   aartis: DeityCardItem[],
-  mantras: Track[]
+  mantras: Track[],
+  stutis: DeityCardItem[] = []
 ): CategoryOption[] {
   const base: CategoryOption[] = [
     { id: 'all', label: 'सभी' },
@@ -115,9 +127,10 @@ export function getAvailableCategories(
     { id: 'chalisa', label: 'चालीसा व स्तुति' },
   ];
 
-  const hasBhajan = [...aartis, ...mantras].some((item, idx) =>
-    classifyTrackCategories(item, idx < aartis.length ? 'aarti' : 'mantra').has('bhajan')
-  );
+  const hasBhajan =
+    aartis.some((item) => classifyTrackCategories(item, 'aarti').has('bhajan')) ||
+    mantras.some((item) => classifyTrackCategories(item, 'mantra').has('bhajan')) ||
+    stutis.some((item) => classifyTrackCategories(item, 'stuti').has('bhajan'));
 
   if (hasBhajan) {
     base.push({ id: 'bhajan', label: 'भजन' });
@@ -128,7 +141,7 @@ export function getAvailableCategories(
 
 export function filterCatalogItems<T extends Track | DeityCardItem>(
   items: T[],
-  defaultKind: 'aarti' | 'mantra',
+  defaultKind: 'aarti' | 'mantra' | 'stuti',
   category: HomeCategoryId,
   query: string
 ): T[] {

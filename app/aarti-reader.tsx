@@ -21,16 +21,17 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export default function AartiReaderScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying } = useAudioStore();
-  const { aartis } = useCatalogStore();
+  const { aartis, stutis } = useCatalogStore();
 
-  // Find target Aarti from id or fallback to currentTrack or first deity
+  // Find target Aarti/Stuti from id or fallback to currentTrack or first deity
   const aartiData = useMemo(() => {
+    const readableItems = [...aartis, ...stutis];
     if (id) {
-      const found = aartis.find((item) => item.id === id);
+      const found = readableItems.find((item) => item.id === id);
       if (found) return found;
     }
     if (currentTrack) {
-      const found = aartis.find((item) => item.id === currentTrack.id);
+      const found = readableItems.find((item) => item.id === currentTrack.id);
       if (found) return found;
       // If it's a mantra with lyrics
       if (currentTrack.lyrics && currentTrack.lyrics.length > 0) {
@@ -52,7 +53,7 @@ export default function AartiReaderScreen() {
       }
     }
     return aartis[0];
-  }, [id, currentTrack, aartis]);
+  }, [id, currentTrack, aartis, stutis]);
 
   // Reader Font Size State: 'sm' (16px), 'md' (19px), 'lg' (22px), 'xl' (26px)
   const [fontSizeLevel, setFontSizeLevel] = useState<'md' | 'lg' | 'xl'>('md');
