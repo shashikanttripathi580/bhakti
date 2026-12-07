@@ -10,7 +10,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAudioController } from '@/hooks/useAudioController';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { OmLaunchLoader } from '@/components/common/OmLoader';
+import { WelcomeAuthModal } from '@/components/auth/WelcomeAuthModal';
 import { useCatalogStore } from '@/store/useCatalogStore';
+import { useUserStore } from '@/store/useUserStore';
 
 // Suppress known non-critical Expo Go environment warning regarding ExponentAV native module
 LogBox.ignoreLogs([
@@ -30,8 +32,9 @@ export default function RootLayout() {
     void SplashScreen.hideAsync().catch(() => {});
   }, []);
 
-  // Fetch remote song/lyrics catalog if CATALOG_URL is configured (falls back to local)
+  // Hydrate stored user name/profile and fetch remote song/lyrics catalog
   useEffect(() => {
+    useUserStore.getState().hydrateUser();
     void useCatalogStore.getState().fetchCatalog();
   }, []);
 
@@ -64,6 +67,7 @@ export default function RootLayout() {
           />
         </Stack>
         <OmLaunchLoader />
+        <WelcomeAuthModal />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

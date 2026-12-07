@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAudioStore, Track } from '@/store/useAudioStore';
 import { useCatalogStore } from '@/store/useCatalogStore';
+import { useUserStore } from '@/store/useUserStore';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
@@ -31,6 +32,7 @@ export default function HomeScreen() {
   const { currentTrack, isPlaying, setCurrentTrack, setIsPlaying, setPlaylist } =
     useAudioStore();
   const { aartis, mantras, stutis, error, fetchCatalog } = useCatalogStore();
+  const user = useUserStore((state) => state.user);
   const { width: windowWidth } = useWindowDimensions();
 
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -418,6 +420,19 @@ export default function HomeScreen() {
             </View>
             <SocialLinksRow variant="compact" />
           </View>
+          {user ? (
+            <View className="flex-row items-center mt-2">
+              {user.photoUrl ? (
+                <Image
+                  source={{ uri: user.photoUrl }}
+                  className="w-5 h-5 rounded-full mr-2 border border-[#FFD700]"
+                />
+              ) : null}
+              <Text className="text-[#FFD700] text-xs font-semibold">
+                {`🙏 नमस्ते, ${user.name}`}
+              </Text>
+            </View>
+          ) : null}
           <Text className="text-neutral-400 text-xs mt-1.5 leading-relaxed">
             Begin your day with sacred vibrations, divine mantras, and auspicious peace. Tap any mantra to play.
           </Text>
