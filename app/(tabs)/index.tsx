@@ -33,18 +33,49 @@ import {
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 
-const HINDI_AUSPICIOUS_DAYS = [
-  'शुभ रविवार',
-  'शुभ सोमवार',
-  'शुभ मंगलवार',
-  'शुभ बुधवार',
-  'शुभ गुरुवार',
-  'शुभ शुक्रवार',
-  'शुभ शनिवार',
-] as const;
+const DAILY_DEITY_BY_WEEKDAY: Record<
+  number,
+  { label: string; deityId: string; imageUrl: string }
+> = {
+  0: {
+    label: 'शुभ रविवार',
+    deityId: 'deity_rama',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/rama.jpg',
+  },
+  1: {
+    label: 'शुभ सोमवार',
+    deityId: 'deity_shiva',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/shiva.jpg',
+  },
+  2: {
+    label: 'शुभ मंगलवार',
+    deityId: 'deity_hanuman',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/hanuman.jpg',
+  },
+  3: {
+    label: 'शुभ बुधवार',
+    deityId: 'deity_ganesha',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/ganesha.jpg',
+  },
+  4: {
+    label: 'शुभ गुरुवार',
+    deityId: 'deity_krishna',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/krishna.jpg',
+  },
+  5: {
+    label: 'शुभ शुक्रवार',
+    deityId: 'deity_durga',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/durga.jpg',
+  },
+  6: {
+    label: 'शुभ शनिवार',
+    deityId: 'deity_hanuman',
+    imageUrl: 'https://bhakti-media-ekq.pages.dev/images/deities/hanuman.jpg',
+  },
+};
 
-function getTodayHindiGreeting(): string {
-  return HINDI_AUSPICIOUS_DAYS[new Date().getDay()] ?? 'शुभ दिन';
+function getTodayDeityConfig() {
+  return DAILY_DEITY_BY_WEEKDAY[new Date().getDay()] ?? DAILY_DEITY_BY_WEEKDAY[1];
 }
 
 function formatHonorificName(rawName: string): string {
@@ -67,7 +98,12 @@ export default function HomeScreen() {
   const toggleLightDark = useThemeStore((state) => state.toggleLightDark);
   const systemScheme = useColorScheme();
   const { width: windowWidth } = useWindowDimensions();
-  const todayHindiGreeting = React.useMemo(() => getTodayHindiGreeting(), []);
+  const todayDeityConfig = React.useMemo(() => getTodayDeityConfig(), []);
+  const todayDeityItem = React.useMemo(
+    () => aartis.find((item) => item.id === todayDeityConfig.deityId),
+    [aartis, todayDeityConfig.deityId]
+  );
+  const todayHindiGreeting = todayDeityConfig.label;
 
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState<HomeCategoryId>('all');
@@ -489,15 +525,22 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* Center: Sacred Circular Emblem (Deity Circle Slot — Om for now) */}
-            <View
+            {/* Center: Daily Deity / Devi Circular Portrait */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              disabled={!todayDeityItem}
+              onPress={() => {
+                if (todayDeityItem) {
+                  handleDeityPress(todayDeityItem);
+                }
+              }}
               style={{
-                width: 34,
-                height: 34,
-                borderRadius: 17,
+                width: 42,
+                height: 42,
+                borderRadius: 21,
                 backgroundColor: theme.omBadgeBg,
                 borderColor: theme.goldBright,
-                borderWidth: 1.5,
+                borderWidth: 2,
                 elevation: 4,
                 shadowColor: theme.goldBright,
                 shadowOffset: { width: 0, height: 2 },
@@ -506,19 +549,19 @@ export default function HomeScreen() {
                 marginHorizontal: 6,
               }}
               className="items-center justify-center overflow-hidden"
-              accessibilityLabel="Sacred Om emblem"
+              accessibilityRole={todayDeityItem ? 'button' : 'image'}
+              accessibilityLabel={`Today's Darshan: ${todayDeityItem?.deityName ?? todayHindiGreeting}`}
             >
-              <Text
-                style={{
-                  color: theme.goldBright,
-                  fontSize: 17,
-                  fontWeight: '800',
-                  includeFontPadding: false,
-                }}
-              >
-                ॐ
-              </Text>
-            </View>
+              <Image
+                source={
+                  todayDeityItem?.imageSource || {
+                    uri: todayDeityItem?.thumbnailUrl || todayDeityConfig.imageUrl,
+                  }
+                }
+                style={{ width: '100%', height: '100%' }}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
 
             {/* Right: Light/Dark Quick Toggle + Sanatan Bhakti Badge */}
             <View className="flex-1 flex-row items-center justify-end pl-1" style={{ gap: 5 }}>
