@@ -511,9 +511,9 @@ export default function HomeScreen() {
       >
         {/* Hero Header */}
         <View className="mb-4">
-          <View className="flex-row items-center justify-between mb-2">
+          <View className="flex-row items-start justify-between mb-1">
             {/* Left: Dynamic Hindi Auspicious Day */}
-            <View className="flex-1 flex-row items-center pr-1">
+            <View className="flex-1 flex-row items-center pr-1 pt-1">
               <View
                 style={{
                   width: 6,
@@ -532,7 +532,7 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* Center: Daily Deity / Devi Circular Portrait */}
+            {/* Center: Daily Deity / Devi Circular Portrait (slightly lowered for balanced look) */}
             <TouchableOpacity
               activeOpacity={0.85}
               disabled={!todayDeityItem}
@@ -542,9 +542,9 @@ export default function HomeScreen() {
                 }
               }}
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
+                width: 48,
+                height: 48,
+                borderRadius: 24,
                 backgroundColor: theme.omBadgeBg,
                 borderColor: theme.goldBright,
                 borderWidth: 2,
@@ -554,6 +554,7 @@ export default function HomeScreen() {
                 shadowOpacity: 0.35,
                 shadowRadius: 5,
                 marginHorizontal: 6,
+                marginTop: 10,
               }}
               className="items-center justify-center overflow-hidden"
               accessibilityRole={todayDeityItem ? 'button' : 'image'}
@@ -567,7 +568,7 @@ export default function HomeScreen() {
             </TouchableOpacity>
 
             {/* Right: Light/Dark Quick Toggle + Sanatan Bhakti Badge */}
-            <View className="flex-1 flex-row items-center justify-end pl-1" style={{ gap: 5 }}>
+            <View className="flex-1 flex-row items-center justify-end pl-1 pt-0.5" style={{ gap: 5 }}>
               <TouchableOpacity
                 activeOpacity={0.82}
                 onPress={handleQuickToggleTheme}
@@ -604,7 +605,8 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
-          <View className="flex-row items-center justify-between mt-0.5">
+
+          <View className="flex-row items-start justify-between">
             <View className="flex-1 mr-3">
               <Text style={{ color: theme.textPrimary }} className="text-3xl font-extrabold tracking-tight leading-tight">
                 Nirakaar
@@ -613,22 +615,29 @@ export default function HomeScreen() {
                 Bhaktimay <Text style={{ color: theme.primary }}>🚩</Text>
               </Text>
             </View>
-            <SocialLinksRow variant="compact" />
-          </View>
-          {user ? (
-            <View className="flex-row items-center mt-2">
-              {user.photoUrl ? (
-                <Image
-                  source={{ uri: user.photoUrl }}
-                  style={{ borderColor: theme.goldBright, borderWidth: 1 }}
-                  className="w-5 h-5 rounded-full mr-2"
-                />
+
+            <View className="items-end">
+              <SocialLinksRow variant="compact" />
+              {user ? (
+                <View className="flex-row items-center justify-end mt-1.5" style={{ maxWidth: 185 }}>
+                  {user.photoUrl ? (
+                    <Image
+                      source={{ uri: user.photoUrl }}
+                      style={{ borderColor: theme.goldBright, borderWidth: 1 }}
+                      className="w-4 h-4 rounded-full mr-1.5"
+                    />
+                  ) : null}
+                  <Text
+                    numberOfLines={1}
+                    style={{ color: theme.gold }}
+                    className="text-xs font-semibold text-right"
+                  >
+                    {`🙏 नमस्ते, ${formatHonorificName(user.name)}`}
+                  </Text>
+                </View>
               ) : null}
-              <Text style={{ color: theme.gold }} className="text-xs font-semibold">
-                {`🙏 नमस्ते, ${formatHonorificName(user.name)}`}
-              </Text>
             </View>
-          ) : null}
+          </View>
         </View>
 
         {/* Search Bar & Category Filter Chips */}
