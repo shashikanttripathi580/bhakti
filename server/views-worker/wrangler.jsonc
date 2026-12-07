@@ -13,6 +13,10 @@
       "enabled": true
     }
   },
+  "vars": {
+    "YOUTUBE_CHANNEL_ID": "UCmRpczmsAJLC_B_Fv1G2JkQ",
+    "YOUTUBE_CHANNEL_URL": "https://www.youtube.com/@NirakaarTmmBhakti"
+  },
   "d1_databases": [
     {
       "binding": "DB",

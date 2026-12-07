@@ -19,11 +19,12 @@ import { useCatalogStore } from '@/store/useCatalogStore';
 import { useUserStore } from '@/store/useUserStore';
 import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
 import { useViewsStore } from '@/store/useViewsStore';
-import { formatViewCount } from '@/constants/viewsConfig';
+import { useYoutubeStore } from '@/store/useYoutubeStore';
+import { formatShortDate, formatViewCount } from '@/constants/viewsConfig';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
-import { SocialLinksRow } from '@/components/common/SocialLinksRow';
+import { openSocialUrl, SocialLinksRow } from '@/components/common/SocialLinksRow';
 import {
   filterCatalogItems,
   getAvailableCategories,
@@ -59,6 +60,10 @@ export default function HomeScreen() {
   const user = useUserStore((state) => state.user);
   const viewCounts = useViewsStore((state) => state.counts);
   const fetchViews = useViewsStore((state) => state.fetchViews);
+  const latestYoutube = useYoutubeStore((state) => state.latest);
+  const youtubeVideos = useYoutubeStore((state) => state.videos);
+  const youtubeChannelUrl = useYoutubeStore((state) => state.channelUrl);
+  const fetchLatestYoutube = useYoutubeStore((state) => state.fetchLatestYoutube);
   const theme = useAppTheme();
   const toggleLightDark = useThemeStore((state) => state.toggleLightDark);
   const systemScheme = useColorScheme();
@@ -113,11 +118,15 @@ export default function HomeScreen() {
     } catch {}
     setIsRefreshing(true);
     try {
-      await Promise.all([fetchCatalog(true), fetchViews(true)]);
+      await Promise.all([
+        fetchCatalog(true),
+        fetchViews(true),
+        fetchLatestYoutube(true),
+      ]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [fetchCatalog, fetchViews]);
+  }, [fetchCatalog, fetchViews, fetchLatestYoutube]);
 
   const handleSelectCategory = (categoryId: HomeCategoryId) => {
     try {
@@ -686,6 +695,134 @@ export default function HomeScreen() {
             </View>
           ) : null}
         </View>
+
+        {/* Automatic Latest Update on YouTube (@NirakaarTmmBhakti) */}
+        {!hasActiveFilter && latestYoutube ? (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-row items-center">
+                <Ionicons name="logo-youtube" size={18} color="#FF3B30" style={{ marginRight: 6 }} />
+                <Text style={{ color: theme.textPrimary }} className="text-base font-bold tracking-wide">
+                  Latest on YouTube
+                </Text>
+                <View
+                  style={{ backgroundColor: '#FF3B30' }}
+                  className="ml-2 px-1.5 py-0.5 rounded"
+                >
+                  <Text className="text-white text-[9px] font-extrabold tracking-wider">NEW</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => void openSocialUrl(youtubeChannelUrl)}
+              >
+                <Text style={{ color: theme.primary }} className="text-xs font-semibold">
+                  चैनल देखें →
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.86}
+              onPress={() => void openSocialUrl(latestYoutube.url)}
+              style={{
+                backgroundColor: theme.surface,
+                borderColor: 'rgba(255, 59, 48, 0.4)',
+                borderWidth: 1.2,
+                elevation: 3,
+                shadowColor: theme.shadowColor,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: theme.isDark ? 0.25 : 0.08,
+                shadowRadius: 6,
+              }}
+              className="rounded-2xl p-3 flex-row items-center"
+              accessibilityRole="link"
+              accessibilityLabel={`Watch latest YouTube video: ${latestYoutube.title}`}
+            >
+              <View
+                style={{
+                  width: 122,
+                  height: 70,
+                  backgroundColor: theme.surfaceSubtle,
+                }}
+                className="rounded-xl overflow-hidden relative items-center justify-center"
+              >
+                <Image
+                  source={{ uri: latestYoutube.thumbnailUrl }}
+                  className="w-full h-full"
+                  resizeMode="cover"
+                />
+                <View
+                  style={{ backgroundColor: 'rgba(0, 0, 0, 0.65)' }}
+                  className="absolute w-8 h-8 rounded-full items-center justify-center"
+                >
+                  <Ionicons name="play" size={15} color="#FFFFFF" style={{ marginLeft: 2 }} />
+                </View>
+              </View>
+
+              <View className="flex-1 ml-3">
+                <Text
+                  numberOfLines={2}
+                  style={{ color: theme.textPrimary }}
+                  className="text-xs font-bold leading-snug"
+                >
+                  {latestYoutube.title}
+                </Text>
+                {latestYoutube.publishedAt ? (
+                  <Text style={{ color: theme.textMuted }} className="text-[10px] mt-1">
+                    {formatShortDate(latestYoutube.publishedAt)}
+                  </Text>
+                ) : null}
+                <View className="flex-row items-center mt-1.5">
+                  <Text style={{ color: '#FF3B30' }} className="text-[11px] font-bold">
+                    YouTube पर देखें
+                  </Text>
+                  <Ionicons name="open-outline" size={11} color="#FF3B30" style={{ marginLeft: 4 }} />
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            {youtubeVideos.length > 1 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className="mt-2.5"
+                contentContainerStyle={{ gap: 8, paddingRight: 8 }}
+              >
+                {youtubeVideos.slice(1, 5).map((vid) => (
+                  <TouchableOpacity
+                    key={vid.videoId}
+                    activeOpacity={0.85}
+                    onPress={() => void openSocialUrl(vid.url)}
+                    style={{
+                      width: 152,
+                      backgroundColor: theme.surface,
+                      borderColor: theme.border,
+                      borderWidth: 1,
+                    }}
+                    className="rounded-xl p-2 flex-row items-center"
+                    accessibilityRole="link"
+                    accessibilityLabel={`Watch YouTube video: ${vid.title}`}
+                  >
+                    <Image
+                      source={{ uri: vid.thumbnailUrl }}
+                      className="w-12 h-9 rounded-lg"
+                      resizeMode="cover"
+                    />
+                    <Text
+                      numberOfLines={2}
+                      style={{ color: theme.textSecondary }}
+                      className="text-[10px] font-semibold flex-1 ml-2 leading-tight"
+                    >
+                      {vid.title}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            ) : null}
+          </View>
+        ) : null}
 
         {/* Sacred Aarti Sangrah & Deity Darshan Slider Section */}
         {filteredAartis.length > 0 && (

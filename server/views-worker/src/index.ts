@@ -6,6 +6,14 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+interface YoutubeVideoEntry {
+  videoId: string;
+  title: string;
+  url: string;
+  thumbnailUrl: string;
+  publishedAt: string;
+}
+
 function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -15,6 +23,98 @@ function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string,
       ...extraHeaders,
     },
   });
+}
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>
+      String.fromCodePoint(parseInt(hex, 16))
+    )
+    .replace(/&#(\d+);/g, (_, dec: string) =>
+      String.fromCodePoint(parseInt(dec, 10))
+    )
+    .trim();
+}
+
+function extractXmlTag(block: string, tagName: string): string {
+  const escaped = tagName.replace(':', '\\:');
+  const match = block.match(new RegExp(`<${escaped}[^>]*>([\\s\\S]*?)<\\/${escaped}>`, 'i'));
+  return match ? decodeXmlEntities(match[1]) : '';
+}
+
+function parseYoutubeFeedEntries(xml: string, limit = 6): YoutubeVideoEntry[] {
+  const entries: YoutubeVideoEntry[] = [];
+  const entryRegex = /<entry>([\s\S]*?)<\/entry>/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = entryRegex.exec(xml)) !== null && entries.length < limit) {
+    const block = match[1];
+    const videoId = extractXmlTag(block, 'yt:videoId');
+    if (!videoId) continue;
+
+    const mediaTitle = extractXmlTag(block, 'media:title');
+    const title = mediaTitle || extractXmlTag(block, 'title') || 'New Bhakti Video';
+    const publishedAt = extractXmlTag(block, 'published') || extractXmlTag(block, 'updated');
+    const linkMatch = block.match(/<link[^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i);
+    const thumbMatch = block.match(/<media:thumbnail[^>]+url=["']([^"']+)["']/i);
+
+    entries.push({
+      videoId,
+      title,
+      url: linkMatch?.[1] || `https://www.youtube.com/watch?v=${videoId}`,
+      thumbnailUrl: thumbMatch?.[1] || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      publishedAt,
+    });
+  }
+
+  return entries;
+}
+
+async function handleGetYoutubeLatest(env: Env, forceRefresh: boolean): Promise<Response> {
+  const channelId = env.YOUTUBE_CHANNEL_ID;
+  const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+
+  const rssResponse = await fetch(feedUrl, {
+    headers: { 'User-Agent': 'NirakaarBhaktimay/1.0' },
+    cf: forceRefresh ? { cacheTtl: 0 } : { cacheTtl: 180, cacheEverything: true },
+  });
+
+  if (!rssResponse.ok) {
+    throw new Error(`YouTube RSS fetch failed (${rssResponse.status})`);
+  }
+
+  const xml = await rssResponse.text();
+  const channelTitle =
+    extractXmlTag(xml.split('<entry>')[0] || '', 'title') || 'Nirakaar TMM Bhaktimay';
+  const videos = parseYoutubeFeedEntries(xml, 6);
+
+  console.log(
+    JSON.stringify({
+      event: 'youtube_latest_fetched',
+      channelId,
+      count: videos.length,
+      latestVideoId: videos[0]?.videoId ?? null,
+    })
+  );
+
+  return jsonResponse(
+    {
+      channelId,
+      channelTitle,
+      channelUrl: env.YOUTUBE_CHANNEL_URL,
+      latest: videos[0] ?? null,
+      videos,
+    },
+    200,
+    {
+      'Cache-Control': forceRefresh ? 'no-store' : 'public, max-age=180',
+    }
+  );
 }
 
 async function handleGetViews(env: Env): Promise<Response> {
@@ -86,6 +186,11 @@ export default {
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return jsonResponse({ ok: true, service: 'bhakti-views-api' }, 200);
+      }
+
+      if (url.pathname === '/api/youtube-latest' && request.method === 'GET') {
+        const forceRefresh = url.searchParams.has('t') || url.searchParams.get('fresh') === '1';
+        return await handleGetYoutubeLatest(env, forceRefresh);
       }
 
       if ((url.pathname === '/api/views' || url.pathname === '/views') && request.method === 'GET') {

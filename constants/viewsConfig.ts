@@ -1,9 +1,13 @@
 /**
- * Global Play/View Counter endpoint hosted on Cloudflare Workers + D1.
+ * Global Play/View Counter and YouTube Latest Feed endpoints hosted on Cloudflare Workers.
  */
 export const VIEWS_API_URL: string =
   process.env.EXPO_PUBLIC_VIEWS_API_URL?.trim() ||
   'https://bhakti-views-api.gramauto-backend.workers.dev/api/views';
+
+export const YOUTUBE_LATEST_API_URL: string =
+  process.env.EXPO_PUBLIC_YOUTUBE_LATEST_API_URL?.trim() ||
+  'https://bhakti-views-api.gramauto-backend.workers.dev/api/youtube-latest';
 
 export function formatViewCount(count?: number): string {
   const safe =
@@ -17,4 +21,16 @@ export function formatViewCount(count?: number): string {
     return `${(safe / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
   }
   return String(safe);
+}
+
+export function formatShortDate(isoDate?: string): string {
+  if (!isoDate) return '';
+  const parsed = Date.parse(isoDate);
+  if (Number.isNaN(parsed)) return '';
+  const date = new Date(parsed);
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }
