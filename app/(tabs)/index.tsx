@@ -506,12 +506,12 @@ export default function HomeScreen() {
             progressBackgroundColor={theme.surface}
           />
         }
-        className="flex-1 px-4 py-5"
+        className="flex-1 px-4 pt-3 pb-5"
         contentContainerStyle={{ paddingBottom: currentTrack ? 100 : 36 }}
       >
         {/* Hero Header */}
         <View className="mb-4">
-          <View className="flex-row items-start justify-between mb-1">
+          <View className="flex-row items-start justify-between">
             {/* Left: Dynamic Hindi Auspicious Day */}
             <View className="flex-1 flex-row items-center pr-1 pt-1">
               <View
@@ -542,9 +542,9 @@ export default function HomeScreen() {
                 }
               }}
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
+                width: 44,
+                height: 44,
+                borderRadius: 22,
                 backgroundColor: theme.omBadgeBg,
                 borderColor: theme.goldBright,
                 borderWidth: 2,
@@ -554,7 +554,7 @@ export default function HomeScreen() {
                 shadowOpacity: 0.35,
                 shadowRadius: 5,
                 marginHorizontal: 6,
-                marginTop: 10,
+                marginTop: 4,
               }}
               className="items-center justify-center overflow-hidden"
               accessibilityRole={todayDeityItem ? 'button' : 'image'}
@@ -606,7 +606,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="flex-row items-start justify-between">
+          <View style={{ marginTop: -14 }} className="flex-row items-start justify-between">
             <View className="flex-1 mr-3">
               <Text style={{ color: theme.textPrimary }} className="text-3xl font-extrabold tracking-tight leading-tight">
                 Nirakaar
