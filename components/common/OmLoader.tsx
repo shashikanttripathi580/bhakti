@@ -187,7 +187,8 @@ export const OmLaunchLoader: React.FC<OmLaunchLoaderProps> = ({ durationMs = 140
         </Animated.View>
       </View>
 
-      <Text style={styles.brandTitle}>निराकार</Text>
+      <Text style={styles.brandTitle}>Nirakaar</Text>
+      <Text style={styles.brandSubtitle}>Bhaktimay</Text>
       <Text style={styles.loadingText}>पावन भक्ति पथ लोड हो रहा है...</Text>
     </Animated.View>
   );
@@ -252,11 +253,17 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   brandTitle: {
-    color: '#FF7F50',
-    fontSize: 22,
+    color: '#FFFFFF',
+    fontSize: 24,
     fontWeight: '800',
-    letterSpacing: 1.5,
-    marginBottom: 6,
+    letterSpacing: 1.4,
+  },
+  brandSubtitle: {
+    color: '#FFD700',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    marginBottom: 8,
   },
   loadingText: {
     color: '#D4D4D4',

@@ -18,6 +18,7 @@ import { useCatalogStore } from '@/store/useCatalogStore';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
+import { SocialLinksRow } from '@/components/common/SocialLinksRow';
 import {
   filterCatalogItems,
   getAvailableCategories,
@@ -401,10 +402,18 @@ export default function HomeScreen() {
               <Text className="text-[#FF7F50] text-[10px] font-bold">सनातन भक्ति</Text>
             </View>
           </View>
-          <Text className="text-3xl font-extrabold text-white tracking-tight">
-            Jai Shri Ram <Text className="text-[#FF7F50]">🚩</Text>
-          </Text>
-          <Text className="text-neutral-400 text-xs mt-1 leading-relaxed">
+          <View className="flex-row items-center justify-between mt-0.5">
+            <View className="flex-1 mr-3">
+              <Text className="text-3xl font-extrabold text-white tracking-tight leading-tight">
+                Nirakaar
+              </Text>
+              <Text className="text-2xl font-extrabold text-[#FFD700] tracking-wide leading-tight">
+                Bhaktimay <Text className="text-[#FF7F50]">🚩</Text>
+              </Text>
+            </View>
+            <SocialLinksRow variant="compact" />
+          </View>
+          <Text className="text-neutral-400 text-xs mt-1.5 leading-relaxed">
             Begin your day with sacred vibrations, divine mantras, and auspicious peace. Tap any mantra to play.
           </Text>
         </View>

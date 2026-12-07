@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { LogBox } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -23,6 +24,11 @@ export default function RootLayout() {
   useAudioController();
   // Check and apply Expo OTA updates automatically in release builds
   useOtaUpdates();
+
+  // Hand off seamlessly from native Om splash to animated OmLaunchLoader on mount
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
   // Fetch remote song/lyrics catalog if CATALOG_URL is configured (falls back to local)
   useEffect(() => {

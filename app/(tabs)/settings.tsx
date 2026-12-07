@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Switch, TouchableOpacity, Alert } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '@/components/common/Header';
 import { OmSpinner } from '@/components/common/OmLoader';
+import { SocialLinksRow } from '@/components/common/SocialLinksRow';
 import { useAudioStore } from '@/store/useAudioStore';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import * as Haptics from 'expo-haptics';
@@ -28,7 +29,7 @@ export default function SettingsScreen() {
     try {
       const update = await Updates.checkForUpdateAsync();
       if (!update.isAvailable) {
-        Alert.alert('Up to Date', 'You are already running the latest version of Bhakti.');
+        Alert.alert('Up to Date', 'You are already running the latest version of Nirakaar Bhaktimay.');
         return;
       }
 
@@ -261,6 +262,14 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* Social Channels */}
+        <View className="mb-6">
+          <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
+            Connect With Us
+          </Text>
+          <SocialLinksRow variant="cards" />
+        </View>
+
         {/* App Updates (OTA) */}
         <View className="mb-6">
           <Text className="text-[#FFD700] text-xs font-bold uppercase tracking-widest mb-3">
@@ -300,8 +309,9 @@ export default function SettingsScreen() {
             ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः।{'\n'}
             सर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत्॥
           </Text>
-          <Text className="text-neutral-400 text-xs mt-2">
-            Bhakti App v1.0.0
+          <Text className="text-white font-bold text-sm mt-2 text-center leading-tight">
+            Nirakaar{'\n'}
+            <Text className="text-[#FFD700] text-xs font-semibold">Bhaktimay • v1.0.0</Text>
           </Text>
         </View>
       </ScrollView>

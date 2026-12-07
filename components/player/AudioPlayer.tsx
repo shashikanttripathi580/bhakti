@@ -76,7 +76,7 @@ export const AudioPlayer: React.FC = () => {
           {currentTrack.title}
         </Text>
         <Text className="text-neutral-400 text-xs mt-1">
-          Bhakti Divine Chanting
+          Nirakaar Bhaktimay • Divine Chanting
         </Text>
       </View>
 
