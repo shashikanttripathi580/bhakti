@@ -61,7 +61,6 @@ export default function HomeScreen() {
   const viewCounts = useViewsStore((state) => state.counts);
   const fetchViews = useViewsStore((state) => state.fetchViews);
   const latestYoutube = useYoutubeStore((state) => state.latest);
-  const youtubeVideos = useYoutubeStore((state) => state.videos);
   const youtubeChannelUrl = useYoutubeStore((state) => state.channelUrl);
   const fetchLatestYoutube = useYoutubeStore((state) => state.fetchLatestYoutube);
   const theme = useAppTheme();
@@ -584,9 +583,6 @@ export default function HomeScreen() {
               </Text>
             </View>
           ) : null}
-          <Text style={{ color: theme.textMuted }} className="text-xs mt-1.5 leading-relaxed">
-            Begin your day with sacred vibrations, divine mantras, and auspicious peace. Tap any mantra to play.
-          </Text>
         </View>
 
         {/* Search Bar & Category Filter Chips */}
@@ -782,45 +778,6 @@ export default function HomeScreen() {
                 </View>
               </View>
             </TouchableOpacity>
-
-            {youtubeVideos.length > 1 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="mt-2.5"
-                contentContainerStyle={{ gap: 8, paddingRight: 8 }}
-              >
-                {youtubeVideos.slice(1, 5).map((vid) => (
-                  <TouchableOpacity
-                    key={vid.videoId}
-                    activeOpacity={0.85}
-                    onPress={() => void openSocialUrl(vid.url)}
-                    style={{
-                      width: 152,
-                      backgroundColor: theme.surface,
-                      borderColor: theme.border,
-                      borderWidth: 1,
-                    }}
-                    className="rounded-xl p-2 flex-row items-center"
-                    accessibilityRole="link"
-                    accessibilityLabel={`Watch YouTube video: ${vid.title}`}
-                  >
-                    <Image
-                      source={{ uri: vid.thumbnailUrl }}
-                      className="w-12 h-9 rounded-lg"
-                      resizeMode="cover"
-                    />
-                    <Text
-                      numberOfLines={2}
-                      style={{ color: theme.textSecondary }}
-                      className="text-[10px] font-semibold flex-1 ml-2 leading-tight"
-                    >
-                      {vid.title}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : null}
           </View>
         ) : null}
 
