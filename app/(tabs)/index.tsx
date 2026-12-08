@@ -23,6 +23,7 @@ import { useYoutubeStore } from '@/store/useYoutubeStore';
 import { formatShortDate, formatViewCount } from '@/constants/viewsConfig';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
+import { DailyGitaCard } from '@/components/home/DailyGitaCard';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
 import { openSocialUrl, SocialLinksRow } from '@/components/common/SocialLinksRow';
 import {
@@ -973,49 +974,8 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Today's Sacred Inspiration Card */}
-        <View
-          style={{
-            elevation: 2,
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-            borderWidth: 1,
-          }}
-          className="rounded-2xl p-5 mb-6"
-        >
-          <View className="flex-row items-center justify-between mb-2">
-            <View className="flex-row items-center">
-              <View
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: 3,
-                  backgroundColor: theme.goldBright,
-                  marginRight: 6,
-                }}
-              />
-              <Text style={{ color: theme.gold }} className="font-bold text-xs uppercase tracking-wider">
-                Sacred Thought of the Day
-              </Text>
-            </View>
-            <View
-              style={{
-                backgroundColor: theme.primarySoft,
-                borderColor: theme.primaryBorder,
-              }}
-              className="px-2.5 py-0.5 rounded-full border"
-            >
-              <Text style={{ color: theme.primary }} className="text-[10px] font-bold">GITA 2.47</Text>
-            </View>
-          </View>
-
-          <Text style={{ color: theme.textPrimary }} className="text-base font-serif italic text-center my-3 leading-relaxed">
-            {`"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥"`}
-          </Text>
-          <Text style={{ color: theme.textMuted }} className="text-xs text-center leading-relaxed">
-            Focus on selfless devotion and righteous duty without attachment to the fruits of action.
-          </Text>
-        </View>
+        {/* Daily Rotating Bhagavad Gita Shlok & Share Card */}
+        <DailyGitaCard />
       </ScrollView>
 
       {/* Persistent MiniPlayer above the bottom tab bar */}
