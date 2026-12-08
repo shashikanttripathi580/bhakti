@@ -1206,7 +1206,7 @@ export function renderAdminHtml(): string {
           const meta = document.createElement('div');
           meta.className = 'item-meta';
           meta.textContent =
-            (user.email || 'Name Sign-In') +
+            (user.email || (user.authProvider === 'guest' ? 'Guest Device' : 'Name Sign-In')) +
             ' • ' + (user.platform || 'android').toUpperCase() +
             (user.appVersion ? ' v' + user.appVersion : '') +
             ' • Joined ' + new Date(user.createdAt * 1000).toLocaleDateString();
@@ -1218,8 +1218,15 @@ export function renderAdminHtml(): string {
           right.className = 'row';
 
           const providerPill = document.createElement('span');
-          providerPill.className = 'pill ' + (user.authProvider === 'google' ? 'pill-blue' : '');
-          providerPill.textContent = user.authProvider === 'google' ? 'Google' : 'Name';
+          providerPill.className =
+            'pill ' +
+            (user.authProvider === 'google' ? 'pill-blue' : '');
+          providerPill.textContent =
+            user.authProvider === 'google'
+              ? 'Google'
+              : user.authProvider === 'guest'
+                ? 'Guest'
+                : 'Name';
           right.appendChild(providerPill);
 
           const activePill = document.createElement('span');

@@ -75,12 +75,12 @@ async function getOrCreateInstallIdAsync(): Promise<string> {
   }
 }
 
-async function syncUserPresenceAsync(profile: UserProfile): Promise<void> {
+async function syncUserPresenceAsync(profile: UserProfile | null): Promise<void> {
   if (!USER_SYNC_API_URL) return;
   try {
     const installId = await getOrCreateInstallIdAsync();
     const userKey =
-      profile.authProvider === 'google' && profile.email
+      profile?.authProvider === 'google' && profile.email
         ? `google:${profile.email.trim().toLowerCase()}`
         : `device:${installId}`;
 
@@ -89,10 +89,10 @@ async function syncUserPresenceAsync(profile: UserProfile): Promise<void> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         userKey,
-        name: profile.name,
-        email: profile.email || '',
-        photoUrl: profile.photoUrl || '',
-        authProvider: profile.authProvider,
+        name: profile?.name || 'Guest Bhakt',
+        email: profile?.email || '',
+        photoUrl: profile?.photoUrl || '',
+        authProvider: profile?.authProvider ?? 'guest',
         platform: Platform.OS,
         appVersion: Constants.expoConfig?.version || '1.0.0',
       }),
@@ -191,15 +191,16 @@ export const useUserStore = create<UserStore>((set, get) => ({
   isHydrated: false,
 
   hydrateUser: async () => {
-    if (get().isHydrated) return;
+    if (get().isHydrated) {
+      void syncUserPresenceAsync(get().user);
+      return;
+    }
     const existing = await readStoredProfileAsync();
     // Preserve any immediate sign-in that completed while reading disk
     const current = get().user;
     const resolved = current ?? existing;
     set({ user: resolved, isHydrated: true });
-    if (resolved) {
-      void syncUserPresenceAsync(resolved);
-    }
+    void syncUserPresenceAsync(resolved);
   },
 
   signInWithName: (rawName: string) => {

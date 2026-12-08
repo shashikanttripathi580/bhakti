@@ -1,6 +1,6 @@
 import '../global.css';
 import React, { useEffect } from 'react';
-import { LogBox, View, Text, TouchableOpacity } from 'react-native';
+import { AppState, LogBox, View, Text, TouchableOpacity } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -105,6 +105,15 @@ export default function RootLayout() {
     void useCatalogStore.getState().fetchCatalog();
     void useViewsStore.getState().fetchViews();
     void useYoutubeStore.getState().fetchLatestYoutube();
+
+    let lastSyncAt = Date.now();
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active' && Date.now() - lastSyncAt > 300_000) {
+        lastSyncAt = Date.now();
+        void useUserStore.getState().hydrateUser();
+      }
+    });
+    return () => sub.remove();
   }, []);
 
   return (

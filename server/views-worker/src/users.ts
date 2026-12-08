@@ -1,4 +1,4 @@
-const SAFE_USER_KEY_PATTERN = /^[a-zA-Z0-9_.:@-]{4,140}$/;
+const SAFE_USER_KEY_PATTERN = /^[a-zA-Z0-9_.+:@-]{4,140}$/;
 
 export interface AppUserRow {
   user_key: string;
@@ -34,8 +34,10 @@ export async function handleSyncUser(
   }
 
   const email = typeof payload?.email === 'string' ? payload.email.trim().toLowerCase().slice(0, 140) : '';
-  const photoUrl = typeof payload?.photoUrl === 'string' ? payload.photoUrl.trim().slice(0, 500) : '';
-  const authProvider = payload?.authProvider === 'google' ? 'google' : 'name';
+  const photoUrl = typeof payload?.photoUrl === 'string' ? payload.photoUrl.trim().slice(0, 1000) : '';
+  const rawProvider = payload?.authProvider;
+  const authProvider =
+    rawProvider === 'google' ? 'google' : rawProvider === 'guest' ? 'guest' : 'name';
   const rawPlatform = typeof payload?.platform === 'string' ? payload.platform.trim().toLowerCase() : 'android';
   const platform = ['android', 'ios', 'web'].includes(rawPlatform) ? rawPlatform : 'android';
   const appVersion = typeof payload?.appVersion === 'string' ? payload.appVersion.trim().slice(0, 32) : '';
