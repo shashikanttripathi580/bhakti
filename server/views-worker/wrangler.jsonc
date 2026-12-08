@@ -23,5 +23,11 @@
       "database_name": "bhakti-views-db",
       "database_id": "13da34f4-5332-4c6c-a3c1-76b11ed06b15"
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "MEDIA_KV",
+      "id": "7694a1e684c04314a289a13659e0c52f"
+    }
   ]
 }

@@ -2,6 +2,7 @@ import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { Header } from '@/components/common/Header';
 import { SocialLinksRow } from '@/components/common/SocialLinksRow';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
+import { ADMIN_ALLOWED_EMAIL, ADMIN_PANEL_URL } from '@/constants/catalogConfig';
 import { ThemePreference } from '@/constants/theme';
 import { useAudioStore } from '@/store/useAudioStore';
 import { useAppTheme, useThemeStore } from '@/store/useThemeStore';
@@ -9,8 +10,9 @@ import { useUserStore } from '@/store/useUserStore';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import * as Updates from 'expo-updates';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Image, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const THEME_OPTIONS: {
@@ -210,6 +212,58 @@ export default function SettingsScreen() {
             ) : null}
           </View>
         </View>
+
+        {user?.authProvider === 'google' &&
+        user.email?.trim().toLowerCase() === ADMIN_ALLOWED_EMAIL ? (
+          <View className="mb-6">
+            <Text style={{ color: theme.gold }} className="text-xs font-bold uppercase tracking-widest mb-3">
+              Admin Controls • एडमिन स्टूडियो
+            </Text>
+            <TouchableOpacity
+              activeOpacity={0.82}
+              onPress={async () => {
+                if (hapticsEnabled) {
+                  try {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  } catch { }
+                }
+                try {
+                  await WebBrowser.openBrowserAsync(ADMIN_PANEL_URL);
+                } catch {
+                  Linking.openURL(ADMIN_PANEL_URL).catch(() => { });
+                }
+              }}
+              style={{
+                backgroundColor: theme.surface,
+                borderColor: theme.goldBorder,
+                borderWidth: 1,
+              }}
+              className="p-4 rounded-xl flex-row items-center justify-between"
+            >
+              <View className="flex-row items-center flex-1 mr-3">
+                <View
+                  style={{
+                    backgroundColor: theme.goldSoft,
+                    borderColor: theme.goldBorder,
+                    borderWidth: 1,
+                  }}
+                  className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                >
+                  <Ionicons name="cloud-upload-outline" size={20} color={theme.gold} />
+                </View>
+                <View className="flex-1">
+                  <Text style={{ color: theme.textPrimary }} className="font-bold text-sm">
+                    Open Admin Studio
+                  </Text>
+                  <Text style={{ color: theme.textMuted }} className="text-xs mt-0.5">
+                    Upload MP3 audio, deity photos &amp; lyrics live
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="open-outline" size={18} color={theme.gold} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {/* Appearance & Theme Mode */}
         <View className="mb-6">
