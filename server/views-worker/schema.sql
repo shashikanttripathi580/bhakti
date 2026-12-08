@@ -32,3 +32,18 @@ CREATE TABLE IF NOT EXISTS admin_config (
   value TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS app_users (
+  user_key TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  photo_url TEXT NOT NULL DEFAULT '',
+  auth_provider TEXT NOT NULL DEFAULT 'name',
+  platform TEXT NOT NULL DEFAULT 'android',
+  app_version TEXT NOT NULL DEFAULT '',
+  last_seen_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_users_last_seen
+  ON app_users (last_seen_at DESC);

@@ -9,6 +9,10 @@ export const YOUTUBE_LATEST_API_URL: string =
   process.env.EXPO_PUBLIC_YOUTUBE_LATEST_API_URL?.trim() ||
   'https://bhakti-views-api.gramauto-backend.workers.dev/api/youtube-latest';
 
+export const USER_SYNC_API_URL: string =
+  process.env.EXPO_PUBLIC_USER_SYNC_API_URL?.trim() ||
+  'https://bhakti-views-api.gramauto-backend.workers.dev/api/users/sync';
+
 export function formatViewCount(count?: number): string {
   const safe =
     typeof count === 'number' && Number.isFinite(count) && count > 0

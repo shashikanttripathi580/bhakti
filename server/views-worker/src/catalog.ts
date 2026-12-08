@@ -181,40 +181,45 @@ export async function getAdminCatalogPayload(env: Env): Promise<{
        FROM catalog_items
        ORDER BY section ASC, sort_order ASC, created_at DESC`
     ).all<CatalogRow>(),
-    env.DB.prepare('SELECT track_id, views FROM track_views').all<{
+    env.DB.prepare('SELECT track_id, views, updated_at FROM track_views').all<{
       track_id: string;
       views: number;
+      updated_at: number;
     }>(),
   ]);
 
-  const viewsMap = new Map<string, number>();
+  const viewsMap = new Map<string, { views: number; updatedAt: number }>();
   let totalViews = 0;
   for (const row of viewRows ?? []) {
     const count = Number.isFinite(row.views) && row.views > 0 ? Math.trunc(row.views) : 0;
-    viewsMap.set(row.track_id, count);
+    viewsMap.set(row.track_id, { views: count, updatedAt: row.updated_at || 0 });
     totalViews += count;
   }
 
-  const items = (rows ?? []).map((row) => ({
-    id: row.id,
-    section: row.section,
-    sortOrder: row.sort_order,
-    title: row.title,
-    deityName: row.deity_name,
-    aartiTitle: row.aarti_title,
-    tagline: row.tagline,
-    type: row.type,
-    url: row.url,
-    thumbnailUrl: row.thumbnail_url,
-    mantraPreview: row.mantra_preview,
-    blessing: row.blessing,
-    lyrics: safeJsonLyrics(row.lyrics_json),
-    audioKvKey: row.audio_kv_key,
-    imageKvKey: row.image_kv_key,
-    views: viewsMap.get(row.id) ?? 0,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  }));
+  const items = (rows ?? []).map((row) => {
+    const viewEntry = viewsMap.get(row.id);
+    return {
+      id: row.id,
+      section: row.section,
+      sortOrder: row.sort_order,
+      title: row.title,
+      deityName: row.deity_name,
+      aartiTitle: row.aarti_title,
+      tagline: row.tagline,
+      type: row.type,
+      url: row.url,
+      thumbnailUrl: row.thumbnail_url,
+      mantraPreview: row.mantra_preview,
+      blessing: row.blessing,
+      lyrics: safeJsonLyrics(row.lyrics_json),
+      audioKvKey: row.audio_kv_key,
+      imageKvKey: row.image_kv_key,
+      views: viewEntry?.views ?? 0,
+      viewsUpdatedAt: viewEntry?.updatedAt ?? 0,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  });
 
   return { items, totalViews };
 }

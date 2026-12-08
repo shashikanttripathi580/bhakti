@@ -1,5 +1,7 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
+import { USER_SYNC_API_URL } from '@/constants/viewsConfig';
 
 export interface UserProfile {
   name: string;
@@ -24,7 +26,81 @@ export interface UserStore {
 }
 
 const STORAGE_KEY = 'nirakaar_bhaktimay_user_v1';
+const INSTALL_ID_KEY = 'nirakaar_bhaktimay_install_id_v1';
 const PROFILE_FILENAME = 'nirakaar-user-profile.json';
+const INSTALL_ID_FILENAME = 'nirakaar-install-id.txt';
+
+let cachedInstallId: string | null = null;
+
+async function getOrCreateInstallIdAsync(): Promise<string> {
+  if (cachedInstallId) return cachedInstallId;
+  const fallbackId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+
+  try {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const existing = window.localStorage.getItem(INSTALL_ID_KEY);
+        if (existing && existing.trim().length >= 4) {
+          cachedInstallId = existing.trim();
+          return cachedInstallId;
+        }
+        window.localStorage.setItem(INSTALL_ID_KEY, fallbackId);
+      }
+      cachedInstallId = fallbackId;
+      return cachedInstallId;
+    }
+
+    const fs = getLegacyFileSystem();
+    if (!fs || !fs.documentDirectory) {
+      cachedInstallId = fallbackId;
+      return cachedInstallId;
+    }
+
+    const uri = `${fs.documentDirectory}${INSTALL_ID_FILENAME}`;
+    const info = await fs.getInfoAsync(uri);
+    if (info.exists) {
+      const stored = (await fs.readAsStringAsync(uri)).trim();
+      if (stored.length >= 4) {
+        cachedInstallId = stored;
+        return stored;
+      }
+    }
+
+    await fs.writeAsStringAsync(uri, fallbackId);
+    cachedInstallId = fallbackId;
+    return fallbackId;
+  } catch {
+    cachedInstallId = fallbackId;
+    return fallbackId;
+  }
+}
+
+async function syncUserPresenceAsync(profile: UserProfile): Promise<void> {
+  if (!USER_SYNC_API_URL) return;
+  try {
+    const installId = await getOrCreateInstallIdAsync();
+    const userKey =
+      profile.authProvider === 'google' && profile.email
+        ? `google:${profile.email.trim().toLowerCase()}`
+        : `device:${installId}`;
+
+    await fetch(USER_SYNC_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userKey,
+        name: profile.name,
+        email: profile.email || '',
+        photoUrl: profile.photoUrl || '',
+        authProvider: profile.authProvider,
+        platform: Platform.OS,
+        appVersion: Constants.expoConfig?.version || '1.0.0',
+      }),
+    });
+  } catch {
+    // Non-critical background sync — ignore offline errors silently
+  }
+}
 
 function getLegacyFileSystem(): typeof import('expo-file-system/legacy') | null {
   try {
@@ -119,7 +195,11 @@ export const useUserStore = create<UserStore>((set, get) => ({
     const existing = await readStoredProfileAsync();
     // Preserve any immediate sign-in that completed while reading disk
     const current = get().user;
-    set({ user: current ?? existing, isHydrated: true });
+    const resolved = current ?? existing;
+    set({ user: resolved, isHydrated: true });
+    if (resolved) {
+      void syncUserPresenceAsync(resolved);
+    }
   },
 
   signInWithName: (rawName: string) => {
@@ -132,6 +212,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     };
     set({ user: profile, isHydrated: true });
     void writeStoredProfileAsync(profile);
+    void syncUserPresenceAsync(profile);
     return true;
   },
 
@@ -146,6 +227,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     };
     set({ user: profile, isHydrated: true });
     void writeStoredProfileAsync(profile);
+    void syncUserPresenceAsync(profile);
   },
 
   updateDisplayName: (rawName: string) => {
@@ -158,6 +240,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     };
     set({ user: updated });
     void writeStoredProfileAsync(updated);
+    void syncUserPresenceAsync(updated);
     return true;
   },
 

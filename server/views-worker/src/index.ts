@@ -15,6 +15,7 @@ import {
   handleMediaGet,
   handleUpsertCatalogItem,
 } from './catalog';
+import { getAdminUsersPayload, handleSyncUser } from './users';
 
 const TRACK_ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 
@@ -219,6 +220,11 @@ export default {
         return await handleIncrementView(request, env);
       }
 
+      if (url.pathname === '/api/users/sync' && request.method === 'POST') {
+        const result = await handleSyncUser(request, env);
+        return jsonResponse(result.body, result.status);
+      }
+
       if (url.pathname === '/api/catalog' && request.method === 'GET') {
         const catalog = await getPublicCatalogPayload(env);
         return jsonResponse(catalog, 200, { 'Cache-Control': 'no-store, max-age=0' });
@@ -323,6 +329,11 @@ export default {
 
         if (url.pathname === '/api/admin/catalog' && request.method === 'GET') {
           const payload = await getAdminCatalogPayload(env);
+          return jsonResponse(payload, 200, { 'Cache-Control': 'no-store, max-age=0' });
+        }
+
+        if (url.pathname === '/api/admin/users' && request.method === 'GET') {
+          const payload = await getAdminUsersPayload(env);
           return jsonResponse(payload, 200, { 'Cache-Control': 'no-store, max-age=0' });
         }
 
