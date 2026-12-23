@@ -147,6 +147,42 @@ export default function HomeScreen() {
     [mantras, selectedCategory, searchQuery]
   );
 
+  const { dailyMantras, navgrahMantras, jyotirlingaMantras, navdurgaMantras } = React.useMemo(() => {
+    const daily: Track[] = [];
+    const navgrah: Track[] = [];
+    const jyotirlinga: Track[] = [];
+    const navdurga: Track[] = [];
+
+    for (const item of filteredMantras) {
+      const idLower = item.id.toLowerCase();
+      const typeLower = (item.type ?? '').toLowerCase();
+      if (idLower.startsWith('navgrah_') || typeLower.includes('नवग्रह') || typeLower.includes('navgrah')) {
+        navgrah.push(item);
+      } else if (
+        idLower.startsWith('jyotirlinga_') ||
+        typeLower.includes('ज्योतिर्लिंग') ||
+        typeLower.includes('jyotirlinga')
+      ) {
+        jyotirlinga.push(item);
+      } else if (
+        idLower.startsWith('navdurga_') ||
+        typeLower.includes('नवदुर्गा') ||
+        typeLower.includes('navdurga')
+      ) {
+        navdurga.push(item);
+      } else {
+        daily.push(item);
+      }
+    }
+
+    return {
+      dailyMantras: daily,
+      navgrahMantras: navgrah,
+      jyotirlingaMantras: jyotirlinga,
+      navdurgaMantras: navdurga,
+    };
+  }, [filteredMantras]);
+
   const filteredStutis = React.useMemo(
     () => filterCatalogItems(stutis, 'stuti', selectedCategory, searchQuery),
     [stutis, selectedCategory, searchQuery]
@@ -917,30 +953,38 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Daily Mantras Horizontal FlatList Section */}
-        {filteredMantras.length > 0 && (
-          <View className="mb-6">
-            <View className="flex-row items-center justify-between mb-3">
-              <View className="flex-row items-center">
-                <Text className="text-xl mr-2">🎵</Text>
-                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
-                  Daily Mantras
-                </Text>
-              </View>
-              <Text style={{ color: theme.textMuted }} className="text-xs font-medium">
-                Swipe to explore →
-              </Text>
-            </View>
+        {/* Categorized Mantra Sliders (Daily Mantras, 9 Grah, 12 Jyotirlinga, NavDurga) */}
+        {[
+          { key: 'daily', emoji: '🎵', title: 'Daily Mantras', data: dailyMantras },
+          { key: 'navgrah', emoji: '🪐', title: 'नवग्रह मंत्र (9 Grah)', data: navgrahMantras },
+          { key: 'jyotirlinga', emoji: '🔱', title: '12 ज्योतिर्लिंग मंत्र', data: jyotirlingaMantras },
+          { key: 'navdurga', emoji: '🌺', title: 'नवदुर्गा मंत्र (9 Devi)', data: navdurgaMantras },
+        ].map(
+          (section) =>
+            section.data.length > 0 && (
+              <View key={section.key} className="mb-6">
+                <View className="flex-row items-center justify-between mb-3">
+                  <View className="flex-row items-center">
+                    <Text className="text-xl mr-2">{section.emoji}</Text>
+                    <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
+                      {section.title}
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.textMuted }} className="text-xs font-medium">
+                    Swipe to explore →
+                  </Text>
+                </View>
 
-            <FlatList
-              data={filteredMantras}
-              renderItem={renderMantraCard}
-              keyExtractor={(item) => item.id}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 16 }}
-            />
-          </View>
+                <FlatList
+                  data={section.data}
+                  renderItem={renderMantraCard}
+                  keyExtractor={(item) => item.id}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ paddingRight: 16 }}
+                />
+              </View>
+            )
         )}
 
         {/* Empty State when Search / Category returns no results */}
