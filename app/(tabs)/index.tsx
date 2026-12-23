@@ -547,10 +547,48 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: currentTrack ? 100 : 36 }}
       >
         {/* Hero Header */}
-        <View className="mb-4">
-          <View className="flex-row items-start justify-between">
+        <View className="mb-4 relative">
+          {/* Center: Daily Deity / Devi Circular Portrait */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            disabled={!todayDeityItem}
+            onPress={() => {
+              if (todayDeityItem) {
+                handleDeityPress(todayDeityItem);
+              }
+            }}
+            style={{
+              position: 'absolute',
+              left: '50%',
+              marginLeft: -22,
+              top: 8,
+              zIndex: 10,
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: theme.omBadgeBg,
+              borderColor: theme.goldBright,
+              borderWidth: 2,
+              elevation: 4,
+              shadowColor: theme.goldBright,
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.35,
+              shadowRadius: 5,
+            }}
+            className="items-center justify-center overflow-hidden"
+            accessibilityRole={todayDeityItem ? 'button' : 'image'}
+            accessibilityLabel={`Today's Darshan: ${todayDeityConfig.deityTitle}`}
+          >
+            <Image
+              source={{ uri: todayDeityConfig.imageUrl }}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+          </TouchableOpacity>
+
+          <View className="flex-row items-center justify-between mb-2">
             {/* Left: Dynamic Hindi Auspicious Day */}
-            <View className="flex-1 flex-row items-center pr-1 pt-1">
+            <View className="flex-1 flex-row items-center pr-8">
               <View
                 style={{
                   width: 6,
@@ -569,43 +607,8 @@ export default function HomeScreen() {
               </Text>
             </View>
 
-            {/* Center: Daily Deity / Devi Circular Portrait (slightly lowered for balanced look) */}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              disabled={!todayDeityItem}
-              onPress={() => {
-                if (todayDeityItem) {
-                  handleDeityPress(todayDeityItem);
-                }
-              }}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: theme.omBadgeBg,
-                borderColor: theme.goldBright,
-                borderWidth: 2,
-                elevation: 4,
-                shadowColor: theme.goldBright,
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.35,
-                shadowRadius: 5,
-                marginHorizontal: 6,
-                marginTop: 4,
-              }}
-              className="items-center justify-center overflow-hidden"
-              accessibilityRole={todayDeityItem ? 'button' : 'image'}
-              accessibilityLabel={`Today's Darshan: ${todayDeityConfig.deityTitle}`}
-            >
-              <Image
-                source={{ uri: todayDeityConfig.imageUrl }}
-                style={{ width: '100%', height: '100%' }}
-                resizeMode="cover"
-              />
-            </TouchableOpacity>
-
             {/* Right: Light/Dark Quick Toggle + Sanatan Bhakti Badge */}
-            <View className="flex-1 flex-row items-center justify-end pl-1 pt-0.5" style={{ gap: 5 }}>
+            <View className="flex-row items-center justify-end pl-8" style={{ gap: 5 }}>
               <TouchableOpacity
                 activeOpacity={0.82}
                 onPress={handleQuickToggleTheme}
@@ -643,7 +646,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View style={{ marginTop: -14 }} className="flex-row items-start justify-between">
+          <View className="flex-row items-start justify-between pt-0.5">
             <View className="flex-1 mr-3">
               <Text style={{ color: theme.textPrimary }} className="text-3xl font-extrabold tracking-tight leading-tight">
                 Nirakaar
@@ -877,9 +880,13 @@ export default function HomeScreen() {
         {filteredAartis.length > 0 && (
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-1.5">
-              <View className="flex-row items-center">
-                <Text className="text-xl mr-2">🛕</Text>
-                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
+              <View className="flex-row items-center flex-1 mr-2">
+                <Text className="text-lg mr-2">🛕</Text>
+                <Text
+                  numberOfLines={1}
+                  style={{ color: theme.textPrimary }}
+                  className="text-lg font-bold tracking-wide flex-1"
+                >
                   सम्पूर्ण आरती संग्रह व बोल
                 </Text>
               </View>
@@ -917,9 +924,13 @@ export default function HomeScreen() {
         {filteredStutis.length > 0 && (
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-1.5">
-              <View className="flex-row items-center">
-                <Text className="text-xl mr-2">🪷</Text>
-                <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
+              <View className="flex-row items-center flex-1 mr-2">
+                <Text className="text-lg mr-2">🪷</Text>
+                <Text
+                  numberOfLines={1}
+                  style={{ color: theme.textPrimary }}
+                  className="text-lg font-bold tracking-wide flex-1"
+                >
                   पावन स्तुति व श्लोक
                 </Text>
               </View>
@@ -964,9 +975,13 @@ export default function HomeScreen() {
             section.data.length > 0 && (
               <View key={section.key} className="mb-6">
                 <View className="flex-row items-center justify-between mb-3">
-                  <View className="flex-row items-center">
-                    <Text className="text-xl mr-2">{section.emoji}</Text>
-                    <Text style={{ color: theme.textPrimary }} className="text-xl font-bold tracking-wide">
+                  <View className="flex-row items-center flex-1 mr-2">
+                    <Text className="text-lg mr-2">{section.emoji}</Text>
+                    <Text
+                      numberOfLines={1}
+                      style={{ color: theme.textPrimary }}
+                      className="text-lg font-bold tracking-wide flex-1"
+                    >
                       {section.title}
                     </Text>
                   </View>

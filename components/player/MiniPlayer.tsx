@@ -119,14 +119,15 @@ export const MiniPlayer: React.FC = () => {
             <View className="flex-row items-center mt-0.5">
               <Text
                 numberOfLines={1}
-                style={{ color: isPlaying ? theme.primary : theme.textMuted }}
+                style={{ color: isPlaying ? theme.primary : theme.textMuted, flexShrink: 1 }}
                 className="text-xs font-medium"
               >
                 {isPlaying ? 'Playing divine chant...' : 'Paused'}
               </Text>
               {currentTrack.type && (
                 <Text
-                  style={{ color: theme.textSubtle }}
+                  numberOfLines={1}
+                  style={{ color: theme.textSubtle, flexShrink: 1 }}
                   className="text-[11px] ml-1.5 font-mono"
                 >
                   • {currentTrack.type}
