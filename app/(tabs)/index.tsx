@@ -24,6 +24,7 @@ import { formatShortDate, formatViewCount } from '@/constants/viewsConfig';
 import { DeityCardItem } from '@/constants/deitiesData';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { DailyGitaCard } from '@/components/home/DailyGitaCard';
+import { NirakaarLogoBadge } from '@/components/common/NirakaarLogoBadge';
 import { FlowerShowerOverlay } from '@/components/interactive/FlowerDrop';
 import { openSocialUrl, SocialLinksRow } from '@/components/common/SocialLinksRow';
 import {
@@ -328,20 +329,8 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {/* Sacred Golden Om Tag */}
-          <View
-            style={{
-              position: 'absolute',
-              top: 6,
-              left: 6,
-              backgroundColor: theme.mediaBadgeBg,
-              borderColor: 'rgba(255, 215, 0, 0.4)',
-              borderWidth: 1,
-            }}
-            className="w-6 h-6 rounded-full items-center justify-center"
-          >
-            <Text className="text-[#FFD700] font-bold text-[10px] leading-none">ॐ</Text>
-          </View>
+          {/* Nirakaar Logo Watermark Badge */}
+          <NirakaarLogoBadge size={26} top={6} left={6} />
         </View>
 
         {/* Deity Information & Aarti Name */}
@@ -467,6 +456,9 @@ export default function HomeScreen() {
             className="w-full h-full"
             resizeMode="cover"
           />
+
+          {/* Nirakaar Logo Watermark Badge */}
+          <NirakaarLogoBadge size={24} top={6} left={6} />
 
           {/* Playing / Paused Status Overlay Badge */}
           {isSelected ? (

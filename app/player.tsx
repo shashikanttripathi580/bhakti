@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
 import { OmSeekBar } from '@/components/player/OmSeekBar';
+import { NirakaarLogoBadge } from '@/components/common/NirakaarLogoBadge';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -179,20 +180,8 @@ export default function PlayerModalScreen() {
               resizeMode="cover"
             />
 
-            {/* Sacred Om Watermark Badge */}
-            <View
-              style={{
-                position: 'absolute',
-                top: 12,
-                left: 12,
-                backgroundColor: theme.mediaBadgeBg,
-                borderColor: 'rgba(255, 215, 0, 0.4)',
-                borderWidth: 1,
-              }}
-              className="w-8 h-8 rounded-full items-center justify-center"
-            >
-              <Text className="text-[#FFD700] font-bold text-sm leading-none">ॐ</Text>
-            </View>
+            {/* Nirakaar Logo Watermark Badge */}
+            <NirakaarLogoBadge size={34} top={12} left={12} />
           </View>
         </View>
 

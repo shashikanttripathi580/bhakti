@@ -18,6 +18,7 @@ import { useViewsStore } from '@/store/useViewsStore';
 import { formatViewCount } from '@/constants/viewsConfig';
 import { TempleBell } from '@/components/interactive/TempleBell';
 import { FlowerShowerOverlay, FlowerOfferingButton } from '@/components/interactive/FlowerDrop';
+import { NirakaarLogoBadge } from '@/components/common/NirakaarLogoBadge';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -213,19 +214,7 @@ export default function AartiReaderScreen() {
               className="w-full h-full"
               resizeMode="cover"
             />
-            <View
-              style={{
-                position: 'absolute',
-                top: 8,
-                left: 8,
-                backgroundColor: theme.mediaBadgeBg,
-                borderColor: 'rgba(255, 215, 0, 0.4)',
-                borderWidth: 1,
-              }}
-              className="w-7 h-7 rounded-full items-center justify-center"
-            >
-              <Text className="text-[#FFD700] font-bold text-xs">ॐ</Text>
-            </View>
+            <NirakaarLogoBadge size={30} top={8} left={8} />
           </View>
 
           <Text style={{ color: theme.textPrimary }} className="font-extrabold text-2xl text-center tracking-tight">

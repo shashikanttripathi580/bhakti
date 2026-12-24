@@ -52,13 +52,14 @@ const FallingFlowerParticle: React.FC<{ particle: FlowerParticleData }> = ({ par
   const scale = useSharedValue(0.6);
 
   useEffect(() => {
-    const fallDistance = SCREEN_HEIGHT * 0.85;
+    const fallDistance = SCREEN_HEIGHT + 70;
+    const holdDuration = Math.max(0, particle.duration - 500);
 
-    // Fade in quickly, then fade out near bottom
+    // Fade in quickly, stay crisp all the way down, fade out smoothly off-screen
     opacity.value = withSequence(
       withTiming(1, { duration: 250, easing: Easing.out(Easing.ease) }),
-      withTiming(1, { duration: particle.duration - 650 }),
-      withTiming(0, { duration: 400, easing: Easing.in(Easing.ease) })
+      withTiming(1, { duration: holdDuration }),
+      withTiming(0, { duration: 250, easing: Easing.in(Easing.ease) })
     );
 
     scale.value = withTiming(1, {
@@ -123,11 +124,13 @@ const FallingFlowerParticle: React.FC<{ particle: FlowerParticleData }> = ({ par
 export const FlowerShowerOverlay: React.FC = () => {
   const [activeParticles, setActiveParticles] = useState<FlowerParticleData[]>([]);
   const nextId = useRef<number>(1);
+  const cleanupTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const spawnShower = useCallback(() => {
     const types: FlowerType[] = ['marigold', 'rose', 'lotus', 'rose', 'marigold'];
-    const count = 18; // Generous celestial shower
+    const count = 16; // Generous celestial shower that stacks cleanly on rapid taps
     const newItems: FlowerParticleData[] = [];
+    let maxDuration = 0;
 
     for (let i = 0; i < count; i++) {
       const type = types[Math.floor(Math.random() * types.length)];
@@ -137,6 +140,10 @@ export const FlowerShowerOverlay: React.FC = () => {
       const startX = Math.random() * (SCREEN_WIDTH - 60) + 10;
       const drift = (Math.random() - 0.5) * 120;
       const endX = Math.max(10, Math.min(SCREEN_WIDTH - 60, startX + drift));
+      const duration = 2400 + Math.random() * 800;
+      if (duration > maxDuration) {
+        maxDuration = duration;
+      }
 
       newItems.push({
         id: nextId.current++,
@@ -146,16 +153,27 @@ export const FlowerShowerOverlay: React.FC = () => {
         size,
         rotation: Math.random() * 360,
         tumbleRotation: (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 240),
-        duration: 2200 + Math.random() * 800,
+        duration,
         delay: Math.random() * 300,
       });
     }
 
-    setActiveParticles((prev) => [...prev.slice(-20), ...newItems]);
+    // Keep all currently falling waves intact (only cap extreme bursts at 110 particles)
+    setActiveParticles((prev) => [...prev.slice(-110), ...newItems]);
 
-    setTimeout(() => {
-      setActiveParticles((prev) => prev.filter((p) => !newItems.some((ni) => ni.id === p.id)));
-    }, 3200);
+    const newIds = new Set(newItems.map((ni) => ni.id));
+    const timer = setTimeout(() => {
+      setActiveParticles((prev) => prev.filter((p) => !newIds.has(p.id)));
+      cleanupTimersRef.current = cleanupTimersRef.current.filter((t) => t !== timer);
+    }, maxDuration + 150);
+    cleanupTimersRef.current.push(timer);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cleanupTimersRef.current.forEach((t) => clearTimeout(t));
+      cleanupTimersRef.current = [];
+    };
   }, []);
 
   useEffect(() => {
