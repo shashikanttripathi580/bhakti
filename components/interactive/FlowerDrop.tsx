@@ -17,6 +17,7 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { Asset } from 'expo-asset';
 import { useFlowerStore } from '@/store/useFlowerStore';
 import { useAppTheme } from '@/store/useThemeStore';
 
@@ -30,6 +31,26 @@ const FLOWER_ASSETS = {
 };
 
 type FlowerType = 'marigold' | 'rose' | 'lotus';
+
+let flowerAssetsPreloaded = false;
+
+/**
+ * Preload bundled flower textures into memory at app startup so
+ * the first tap on Flower Offering renders instantaneously.
+ */
+export function preloadFlowerAssets(): void {
+  if (flowerAssetsPreloaded) return;
+  flowerAssetsPreloaded = true;
+  try {
+    void Asset.loadAsync([
+      FLOWER_ASSETS.marigold,
+      FLOWER_ASSETS.rose,
+      FLOWER_ASSETS.lotus,
+    ]);
+  } catch {
+    // Safe fallback
+  }
+}
 
 interface FlowerParticleData {
   id: number;
@@ -45,26 +66,25 @@ interface FlowerParticleData {
 
 // 2. Individual Falling Flower / Petal Particle
 const FallingFlowerParticle: React.FC<{ particle: FlowerParticleData }> = ({ particle }) => {
-  const translateY = useSharedValue(-60);
+  const translateY = useSharedValue(-52);
   const translateX = useSharedValue(particle.startX);
   const rotateZ = useSharedValue(particle.rotation);
-  const opacity = useSharedValue(0);
-  const scale = useSharedValue(0.6);
+  const opacity = useSharedValue(1);
+  const scale = useSharedValue(0.85);
 
   useEffect(() => {
     const fallDistance = SCREEN_HEIGHT + 70;
-    const holdDuration = Math.max(0, particle.duration - 500);
+    const holdDuration = Math.max(0, particle.duration - 220);
 
-    // Fade in quickly, stay crisp all the way down, fade out smoothly off-screen
+    // Visible immediately on frame 0; fade out smoothly off-screen at the bottom
     opacity.value = withSequence(
-      withTiming(1, { duration: 250, easing: Easing.out(Easing.ease) }),
       withTiming(1, { duration: holdDuration }),
-      withTiming(0, { duration: 250, easing: Easing.in(Easing.ease) })
+      withTiming(0, { duration: 220, easing: Easing.in(Easing.ease) })
     );
 
     scale.value = withTiming(1, {
-      duration: 350,
-      easing: Easing.out(Easing.back(1.5)),
+      duration: 200,
+      easing: Easing.out(Easing.back(1.4)),
     });
 
     // Realistic falling flutter
@@ -113,6 +133,7 @@ const FallingFlowerParticle: React.FC<{ particle: FlowerParticleData }> = ({ par
     >
       <Image
         source={source}
+        fadeDuration={0}
         style={{ width: '100%', height: '100%' }}
         resizeMode="contain"
       />
@@ -140,7 +161,7 @@ export const FlowerShowerOverlay: React.FC = () => {
       const startX = Math.random() * (SCREEN_WIDTH - 60) + 10;
       const drift = (Math.random() - 0.5) * 120;
       const endX = Math.max(10, Math.min(SCREEN_WIDTH - 60, startX + drift));
-      const duration = 2400 + Math.random() * 800;
+      const duration = 1700 + Math.random() * 550;
       if (duration > maxDuration) {
         maxDuration = duration;
       }

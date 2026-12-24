@@ -2,6 +2,7 @@ import '../global.css';
 import React, { useEffect } from 'react';
 import { AppState, LogBox, View, Text, TouchableOpacity } from 'react-native';
 import { preloadTempleBellAudio } from '@/utils/bellAudio';
+import { preloadFlowerAssets } from '@/components/interactive/FlowerDrop';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -102,6 +103,7 @@ export default function RootLayout() {
   // Hydrate stored theme, user name/profile, and fetch remote song/lyrics catalog & global views
   useEffect(() => {
     preloadTempleBellAudio();
+    preloadFlowerAssets();
     void useThemeStore.getState().hydrateTheme();
     void useUserStore.getState().hydrateUser();
     void useCatalogStore.getState().fetchCatalog();
