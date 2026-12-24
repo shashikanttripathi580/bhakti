@@ -9,12 +9,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useAppTheme } from '@/store/useThemeStore';
+import { playTempleBellSound, preloadTempleBellAudio } from '@/utils/bellAudio';
 
 export const AartiBell: React.FC = () => {
   const theme = useAppTheme();
   const rotation = useSharedValue(0);
 
+  React.useEffect(() => {
+    preloadTempleBellAudio();
+  }, []);
+
   const ringBell = () => {
+    playTempleBellSound();
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {
